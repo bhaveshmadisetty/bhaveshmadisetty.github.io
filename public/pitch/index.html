@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhavesh — Shorts Editor | Padhle · Vedantu · Truemeds</title>
+  <meta name="description" content="I edit founder shorts that don't look like founder shorts. 24h first cut. Async-first. From ₹8,000/video." />
+
+  <meta property="og:title" content="Bhavesh — Shorts Editor" />
+  <meta property="og:description" content="I edit founder shorts that don't look like founder shorts." />
+  <meta property="og:image" content="/og.png" />
+  <meta property="og:url" content="https://bhavesh.me/pitch/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --cream: #F2E3C6;
+      --mustard: #D4A017;
+      --maroon: #7A2230;
+      --teal: #1F5E5B;
+      --ink: #1A1410;
+      --ochre: #C46A1F;
+      --tubelight: #FFF6E2;
+      --postbox-red: #B0202A;
+      --irctc-blue: #2D5C8A;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Fraunces', serif;
+      line-height: 1.55;
+    }
+
+    .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      padding: 64px 0 40px;
+      text-align: center;
+      background: linear-gradient(to bottom, var(--tubelight), var(--cream));
+    }
+    .hero h1 {
+      font-family: 'Rye', serif;
+      font-size: clamp(28px, 5.5vw, 44px);
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .hero .hero-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      color: var(--maroon);
+      margin-bottom: 28px;
+    }
+
+    .cta-whatsapp {
+      display: inline-block;
+      background: var(--postbox-red);
+      color: var(--tubelight);
+      font-weight: 600;
+      font-size: 17px;
+      padding: 15px 36px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: transform 0.15s ease;
+    }
+    .cta-whatsapp:hover { transform: scale(1.04); }
+    .sla {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      margin-top: 10px;
+      opacity: 0.65;
+    }
+
+    /* ---------- Showreel ---------- */
+    .showreel { margin: 36px auto 0; max-width: 640px; }
+    .showreel .video-shell {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--ink);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-shell iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .placeholder-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--mustard);
+      text-align: center;
+      padding: 16px;
+    }
+
+    /* ---------- Logo strip ---------- */
+    .logos {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      padding: 36px 0;
+      filter: grayscale(1);
+      flex-wrap: wrap;
+    }
+    .logos img { height: 60px; width: auto; opacity: 0.85; }
+    .logos .logo-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      opacity: 0.7;
+    }
+
+    /* ---------- Credibility ---------- */
+    .cred {
+      text-align: center;
+      padding: 8px 0 40px;
+      font-size: 17px;
+    }
+    .cred strong { color: var(--maroon); }
+    .cred .line { margin-bottom: 6px; }
+
+    /* ---------- Work grid ---------- */
+    .work { padding: 48px 0; background: var(--tubelight); }
+    .work h2, .band h2 {
+      font-family: 'Rye', serif;
+      font-size: 26px;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    @media (min-width: 700px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    .short {
+      background: var(--ink);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .short .thumb {
+      aspect-ratio: 9 / 16;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .short .thumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .short figcaption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--cream);
+      padding: 10px 12px;
+    }
+
+    /* ---------- Turnaround band ---------- */
+    .band { padding: 48px 0; }
+    .band.turnaround { background: var(--teal); color: var(--tubelight); }
+    .band.turnaround h2 { color: var(--tubelight); }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+    .stat { min-width: 180px; padding: 18px; }
+    .stat .big {
+      font-family: 'Rye', serif;
+      font-size: 44px;
+      color: var(--mustard);
+      display: block;
+    }
+    .stat .small { font-size: 14px; opacity: 0.9; }
+
+    /* ---------- Pricing ---------- */
+    .band.pricing { background: var(--cream); text-align: center; }
+    .price-line {
+      font-size: clamp(18px, 3.5vw, 24px);
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .price-line strong { color: var(--postbox-red); }
+
+    /* ---------- Final CTA ---------- */
+    .band.final {
+      background: var(--ink);
+      color: var(--tubelight);
+      text-align: center;
+    }
+    .band.final h2 { color: var(--tubelight); }
+    .email-alt {
+      display: block;
+      margin-top: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--irctc-blue);
+      text-decoration: none;
+    }
+    .cv-btn {
+      display: inline-block;
+      margin-top: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--cream);
+      border: 1px solid var(--cream);
+      padding: 9px 22px;
+      border-radius: 999px;
+      text-decoration: none;
+      opacity: 0.8;
+    }
+    .cv-btn:hover { opacity: 1; }
+
+    footer {
+      background: var(--ink);
+      color: var(--cream);
+      text-align: center;
+      padding: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      opacity: 0.6;
+    }
+    footer a { color: var(--cream); }
+  </style>
+</head>
+<body>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap">
+      <h1>I edit founder shorts that don't look like founder shorts.</h1>
+
+      <!-- TODO: replace with real numbers (round DOWN — DESIGN.md §4) -->
+      <p class="hero-number">Edited 400+ shorts · 80M+ collective views</p>
+
+      <!-- TODO: replace 910000000000 with real WhatsApp number -->
+      <a class="cta-whatsapp" href="https://wa.me/910000000000?text=Hey%20Bhavesh%20%E2%80%94%20saw%20bhavesh.me.%20I%20run%20%5Bbrand%5D.%20Looking%20at%20shorts%20editing%20for%20our%20founder%20content.%20Got%20a%20sec%3F">WhatsApp Bhavesh</a>
+      <p class="sla">I reply within 4 hours, 9am–11pm IST.</p>
+
+      <div class="showreel">
+        <div class="video-shell">
+          <!-- TODO: replace with 30-sec showreel embed:
+               <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID?autoplay=1&mute=1&loop=1&playlist=VIDEO_ID" allow="autoplay" allowfullscreen></iframe> -->
+          <p class="placeholder-note">[ 30-sec showreel goes here — provide YouTube URL ]</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOGO STRIP ============ -->
+  <section class="logos">
+    <!-- TODO: replace with greyscale logo PNGs:
+         <img src="/logos/padhle.png" alt="Padhle" /> etc. -->
+    <span class="logo-text">PADHLE</span>
+    <span class="logo-text">VEDANTU</span>
+    <span class="logo-text">TRUEMEDS</span>
+  </section>
+
+  <!-- ============ CREDIBILITY ============ -->
+  <section class="cred wrap">
+    <p class="line">Editor on <strong>Padhle</strong> (4.2M subs, Akshay Maheshwari).</p>
+    <p class="line">Currently editing <strong>Vedantu</strong> Tamil + Telugu shorts.</p>
+    <p class="line">Series-B D2C health brand (under NDA).</p>
+  </section>
+
+  <!-- ============ WORK GRID ============ -->
+  <section class="work">
+    <h2>The Work</h2>
+    <div class="grid">
+      <!-- TODO: replace each block with a real YouTube Shorts embed.
+           Template per short:
+           <figure class="short">
+             <div class="thumb">
+               <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" loading="lazy" allowfullscreen></iframe>
+             </div>
+             <figcaption>Padhle — 4.2M subs — avg 200k views</figcaption>
+           </figure>
+      -->
+      <figure class="short"><div class="thumb"><p class="placeholder-note">Short 1</p></div><figcaption>[ caption ]</figcaption></figure>
+      <figure class="short"><div class="thumb"><p class="placeholder-note">Short 2</p></div><figcaption>[ caption ]</figcaption></figure>
+      <figure class="short"><div class="thumb"><p class="placeholder-note">Short 3</p></div><figcaption>[ caption ]</figcaption></figure>
+      <figure class="short"><div class="thumb"><p class="placeholder-note">Short 4</p></div><figcaption>[ caption ]</figcaption></figure>
+      <figure class="short"><div class="thumb"><p class="placeholder-note">Short 5</p></div><figcaption>[ caption ]</figcaption></figure>
+      <figure class="short"><div class="thumb"><p class="placeholder-note">Short 6</p></div><figcaption>[ caption ]</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ============ TURNAROUND ============ -->
+  <section class="band turnaround">
+    <h2>The Turnaround</h2>
+    <div class="stats">
+      <div class="stat">
+        <span class="big">24h</span>
+        <span class="small">first cut, shorts under 60s</span>
+      </div>
+      <div class="stat">
+        <span class="big">2</span>
+        <span class="small">revision rounds standard, then hourly</span>
+      </div>
+      <div class="stat">
+        <span class="big">Async</span>
+        <span class="small">Frame.io · Notion · WhatsApp<br/>No calls unless you want them</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRICING ============ -->
+  <section class="band pricing">
+    <h2>Pricing</h2>
+    <p class="price-line">Shorts editing from <strong>₹8,000/video</strong>.</p>
+    <p class="price-line">Retainers from <strong>₹60,000/month</strong>.</p>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <section class="band final">
+    <h2>Let's talk</h2>
+    <!-- TODO: same WhatsApp number swap -->
+    <a class="cta-whatsapp" href="https://wa.me/910000000000?text=Hey%20Bhavesh%20%E2%80%94%20saw%20bhavesh.me.%20I%20run%20%5Bbrand%5D.%20Looking%20at%20shorts%20editing%20for%20our%20founder%20content.%20Got%20a%20sec%3F">WhatsApp Bhavesh</a>
+    <a class="email-alt" href="mailto:bhavesh@bhavesh.me">Or email bhavesh@bhavesh.me</a>
+    <!-- TODO: add /cv.pdf to public/ -->
+    <a class="cv-btn" href="/cv.pdf" download>Download CV (PDF)</a>
+  </section>
+
+  <footer>
+    Also ship AI tools on the side (<a href="https://saferena.vercel.app" target="_blank" rel="noopener">Saferena ↗</a>)
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhavesh — Shorts Editor. Padhle. Vedantu. Truemeds.</title>
+  <meta name="description" content="I edit founder shorts that don't look like founder shorts. Editor on Padhle (4.2M subs), Vedantu, and a Series-B D2C health brand." />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Bhavesh — Shorts Editor" />
+  <meta property="og:description" content="I edit founder shorts that don't look like founder shorts." />
+  <meta property="og:image" content="/og.png" />
+  <meta property="og:url" content="https://bhavesh.me" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Bungee&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=JetBrains+Mono:wght@400&family=VT323&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/src/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Bhavesh",
+    "jobTitle": "Video Editor & AI Engineer",
+    "url": "https://bhavesh.me"
+  }
+  </script>
+</head>
+<body>
+  <!-- Persistent top bar: OUTSIDE the canvas (per DESIGN.md §3) -->
+  <header id="topbar">
+    <div id="topbar-logos">
+      <!-- TODO: replace text with greyscale logo PNGs (Padhle, Vedantu, Truemeds) -->
+      <span class="logo-placeholder">PADHLE</span>
+      <span class="logo-placeholder">VEDANTU</span>
+      <span class="logo-placeholder">TRUEMEDS</span>
+    </div>
+    <a id="skip-link" href="/pitch/">Skip the game →</a>
+    <a id="whatsapp-pill" href="https://wa.me/910000000000?text=Hey%20Bhavesh%20%E2%80%94%20saw%20bhavesh.me.%20I%20run%20%5Bbrand%5D.%20Looking%20at%20shorts%20editing%20for%20our%20founder%20content.%20Got%20a%20sec%3F" target="_blank" rel="noopener">WhatsApp Bhavesh</a>
+  </header>
+
+  <!-- Mobile gate: rendered instead of the game below 900px (per DESIGN.md §14) -->
+  <div id="mobile-gate" hidden>
+    <h1>I edit founder shorts that don't look like founder shorts.</h1>
+    <div class="gate-logos">
+      <span>PADHLE</span><span>VEDANTU</span><span>TRUEMEDS</span>
+    </div>
+    <a class="gate-cta" href="https://wa.me/910000000000?text=Hey%20Bhavesh%20%E2%80%94%20saw%20bhavesh.me.%20I%20run%20%5Bbrand%5D.%20Looking%20at%20shorts%20editing%20for%20our%20founder%20content.%20Got%20a%20sec%3F">WhatsApp Bhavesh</a>
+    <a class="gate-secondary" href="/pitch/">See the work →</a>
+    <p class="gate-note">Open on desktop for the full experience.</p>
+  </div>
+
+  <!-- Phaser mounts here -->
+  <div id="game-root"></div>
+
+  <!-- DOM modal layer for iframes/YouTube (per DESIGN.md §14 — iframes can't render in canvas) -->
+  <div id="modal-root" hidden></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
