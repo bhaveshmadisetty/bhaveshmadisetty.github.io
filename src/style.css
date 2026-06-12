@@ -1,0 +1,174 @@
+:root {
+  --cream: #F2E3C6;
+  --mustard: #D4A017;
+  --maroon: #7A2230;
+  --teal: #1F5E5B;
+  --ink: #1A1410;
+  --ochre: #C46A1F;
+  --tubelight: #FFF6E2;
+  --postbox-red: #B0202A;
+  --irctc-blue: #2D5C8A;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  background: var(--ink);
+  font-family: 'Fraunces', serif;
+  color: var(--tubelight);
+  overflow: hidden;
+}
+
+/* ---------- Persistent top bar ---------- */
+#topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  z-index: 9000;
+  background: linear-gradient(to bottom, rgba(26, 20, 16, 0.92), rgba(26, 20, 16, 0.6) 80%, transparent);
+  pointer-events: none;
+}
+#topbar > * { pointer-events: auto; }
+
+#topbar-logos {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.logo-placeholder {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--cream);
+  opacity: 0.65;
+  filter: grayscale(1);
+}
+
+#skip-link {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--cream);
+  opacity: 0.7;
+  text-decoration: none;
+}
+#skip-link:hover { opacity: 1; text-decoration: underline; }
+
+#whatsapp-pill {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: 14px;
+  background: var(--postbox-red);
+  color: var(--tubelight);
+  padding: 9px 20px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+#whatsapp-pill:hover { transform: scale(1.05); }
+
+/* ---------- Game canvas ---------- */
+#game-root {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#game-root canvas {
+  z-index: 1;
+  image-rendering: pixelated; /* crisp pixels — no sub-pixel rendering (DESIGN.md §12) */
+}
+
+/* ---------- Modal overlay ---------- */
+#modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(26, 20, 16, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#modal-root .modal-frame {
+  position: relative;
+  width: min(80vw, 960px);
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
+  border: 4px solid var(--mustard);
+  border-radius: 6px;
+}
+#modal-root .modal-frame.portrait {
+  width: min(38vh, 360px);
+  aspect-ratio: 9 / 16;
+}
+#modal-root iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#modal-root .modal-close {
+  position: absolute;
+  top: -16px; right: -16px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--postbox-red);
+  color: var(--tubelight);
+  font-size: 18px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+}
+
+/* ---------- Mobile gate ---------- */
+#mobile-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 24px;
+  gap: 22px;
+}
+#mobile-gate h1 {
+  font-family: 'Rye', serif;
+  font-size: clamp(22px, 6vw, 34px);
+  color: var(--cream);
+  line-height: 1.3;
+}
+.gate-logos {
+  display: flex;
+  gap: 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  opacity: 0.6;
+}
+.gate-cta {
+  background: var(--postbox-red);
+  color: var(--tubelight);
+  padding: 14px 32px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+}
+.gate-secondary {
+  color: var(--irctc-blue);
+  text-decoration: none;
+  font-size: 15px;
+}
+.gate-note {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  opacity: 0.5;
+}
