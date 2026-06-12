@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { WORLD_WIDTH, GAME_HEIGHT, GROUND_Y } from '../config/gameConfig.js';
+import { WORLD_WIDTH, GAME_WIDTH, GAME_HEIGHT, GROUND_Y } from '../config/gameConfig.js';
 import { ZONES, zoneAt } from '../config/zones.js';
 import PlayerController from '../systems/PlayerController.js';
 import InteractableObject from '../systems/InteractableObject.js';
@@ -26,15 +26,38 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   buildPlaceholderParallax() {
-    // Placeholder zone-colored sky panels until real parallax art (DESIGN.md §8).
-    // Real version: TileSprite far layer (0.2) + Image mid (0.5) + near (1.0).
+    // Placeholder until real parallax art (DESIGN.md §8).
+    // Sky: 4 full-screen gradients fixed to the camera (scrollFactor 0),
+    // crossfaded on zone change. Mid layer: silhouette blocks at 0.5.
+    this.skyPanels = {};
+    ZONES.forEach((zone, i) => {
+      const g = this.add.graphics().setScrollFactor(0);
+      g.fillGradientStyle(zone.skyTop, zone.skyTop, zone.skyBottom, zone.skyBottom, 1);
+      g.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+      g.setAlpha(i === 0 ? 1 : 0);
+      this.skyPanels[zone.id] = g;
+    });
+
+    this.game.events.on('zone-changed', (zone) => {
+      ZONES.forEach((z) => {
+        this.tweens.add({
+          targets: this.skyPanels[z.id],
+          alpha: z.id === zone.id ? 1 : 0,
+          duration: 800
+        });
+      });
+    });
+
+    // Mid-layer silhouettes (rooftops/buildings placeholder) — real parallax
+    const mid = this.add.graphics().setScrollFactor(0.5);
+    mid.fillStyle(0x1a1410, 0.45);
+    for (let x = 100; x < WORLD_WIDTH * 0.5 + GAME_WIDTH; x += 420) {
+      const h = 120 + ((x * 7919) % 160);
+      mid.fillRect(x, GROUND_Y - h, 260, h);
+    }
+
     ZONES.forEach((zone) => {
       const w = zone.xEnd - zone.xStart;
-      const g = this.add.graphics().setScrollFactor(0.4);
-      g.fillGradientStyle(zone.skyTop, zone.skyTop, zone.skyBottom, zone.skyBottom, 1);
-      // 0.4 scrollFactor squeezes world x; scale positions to match
-      g.fillRect(zone.xStart * 0.4 + 100, 0, w, GAME_HEIGHT);
-
       this.add
         .text(zone.xStart + w / 2, 200, `${zone.name}\n${zone.nameHindi}`, {
           fontFamily: 'VT323, monospace',
@@ -43,7 +66,7 @@ export default class WorldScene extends Phaser.Scene {
           align: 'center'
         })
         .setOrigin(0.5)
-        .setAlpha(0.35);
+        .setAlpha(0.5);
     });
   }
 
