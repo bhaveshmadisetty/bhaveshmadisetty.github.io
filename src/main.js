@@ -5,8 +5,12 @@ import PreloadScene from './scenes/PreloadScene.js';
 import WorldScene from './scenes/WorldScene.js';
 import UIScene from './scenes/UIScene.js';
 
-// Mobile gate (DESIGN.md §14): below 900px or mobile UA, skip Phaser entirely.
-const isMobile = window.innerWidth < 900 || /Mobi/i.test(navigator.userAgent);
+// Mobile gate (DESIGN.md §14): actual mobile devices skip Phaser entirely.
+// Detect by UA + touch, NOT window width — a narrow desktop window must
+// still boot the game (Scale.FIT handles small viewports).
+const isMobile =
+  /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 900);
 
 if (isMobile) {
   document.getElementById('mobile-gate').hidden = false;
