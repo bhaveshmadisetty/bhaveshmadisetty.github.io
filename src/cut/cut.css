@@ -603,3 +603,47 @@ html.drawer-open .mark .mark-last { max-width: 0; }
   .nav .pill { font-size: 11px; letter-spacing: .04em; padding: 9px 12px; }
   .hint { bottom: 80px; }
 }
+
+/* ============ EASTER EGG: one minute in → "that's a wrap" slate + blooper reel (egg.js) ============ */
+.slate {
+  position: fixed; z-index: 40; top: 92px; left: 50%; width: min(420px, calc(100vw - 32px)); margin-left: calc(min(420px, calc(100vw - 32px)) / -2);
+  color: var(--cream); font: 400 14px/1.4 var(--mono); visibility: hidden;
+  filter: drop-shadow(6px 6px 0 rgba(26, 20, 16, 0.85));
+}
+.slate-stick {
+  height: 38px; border-radius: 8px 8px 0 0; transform-origin: 8px 100%;
+  background: repeating-linear-gradient(-55deg, var(--ink) 0 26px, var(--cream) 26px 52px);
+  border: 3px solid var(--ink);
+}
+.slate-body { background: var(--ink); border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 12px 12px; padding: 14px 18px 18px; }
+.slate-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; border: 1.5px solid rgba(242, 227, 198, 0.5); }
+.slate-grid span { padding: 6px 10px; border-right: 1.5px solid rgba(242, 227, 198, 0.5); font-size: 15px; }
+.slate-grid span:last-child { border-right: 0; }
+.slate-grid b { display: block; font-size: 10px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; }
+.slate-line { margin: 14px 0 4px; font: 400 22px/1.15 var(--rye); color: var(--mustard); }
+.slate-sub { margin: 0 0 12px; opacity: 0.85; }
+.slate-btn {
+  font: 500 13px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+  color: var(--ink); background: var(--mustard); border: 0; border-radius: 99px; padding: 9px 16px; box-shadow: 3px 3px 0 var(--red);
+}
+.slate-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--red); }
+.slate-btn kbd { font: inherit; padding: 0 5px; border: 1.5px solid var(--ink); border-radius: 4px; }
+.slate-x {
+  position: absolute; top: 3px; right: 6px; width: 32px; height: 32px; border: 0; border-radius: 50%;
+  font: 400 22px/1 var(--mono); color: var(--cream); background: var(--ink); cursor: pointer; opacity: 0.9;
+}
+.slate-x:hover { opacity: 1; color: var(--mustard); }
+.slate-frame {
+  position: fixed; z-index: 39; left: 0; top: 0; width: 22px; height: 16px; margin: -8px 0 0 -11px; pointer-events: none;
+  border-radius: 2px; background: var(--mustard); border: 2px solid var(--ink);
+  box-shadow: inset 0 3px 0 -1px var(--ink), inset 0 -3px 0 -1px var(--ink);
+}
+.slate-frame:nth-child(3n) { background: var(--red); }
+.slate-frame:nth-child(3n + 1) { background: var(--cream); }
+.blooper {
+  position: fixed; z-index: 41; top: 34vh; left: 50%; translate: -50% 0; pointer-events: none; text-align: center;
+  padding: 10px 22px 12px; border: 4px solid var(--red); border-radius: 10px; color: var(--red); background: rgba(255, 246, 226, 0.92);
+}
+.blooper b { display: block; font: 400 44px/1 var(--rye); letter-spacing: 0.04em; text-transform: uppercase; }
+.blooper span { font: 500 13px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+@media (max-width: 600px) { .slate { top: 76px; } .slate-line { font-size: 21px; } .blooper b { font-size: 34px; } }

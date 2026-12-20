@@ -10,8 +10,111 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Rye&display=swap" rel="stylesheet" />
+  <!-- loader: a film countdown leader. Inline so it paints before any bundle arrives. -->
+  <style>
+    .leader { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #1a1410; color: #f2e3c6;
+      font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace; cursor: crosshair; user-select: none; -webkit-user-select: none;
+      transition: opacity .45s ease, visibility .45s; touch-action: manipulation; }
+    .leader.out { opacity: 0; visibility: hidden; pointer-events: none; }
+    .leader::before { content: ''; position: absolute; inset: -50%; opacity: .07; pointer-events: none;
+      background: repeating-radial-gradient(circle at 30% 40%, #fff 0 1px, transparent 1px 3px); animation: lg-grain .25s steps(2) infinite; }
+    @keyframes lg-grain { 50% { transform: translate(3%, -2%); } }
+    .lg-frame { position: relative; width: min(62vmin, 440px); aspect-ratio: 4 / 3; border: 3px solid #f2e3c6; border-radius: 18px;
+      display: grid; place-items: center; overflow: hidden; background: #2a221c; transition: transform .12s ease; }
+    .lg-frame.hit { transform: scale(.97) rotate(-1deg); }
+    .lg-frame::before, .lg-frame::after { content: ''; position: absolute; background: rgba(242, 227, 198, .35); }
+    .lg-frame::before { left: 0; right: 0; top: 50%; height: 2px; transform: translateY(var(--py, 0px)); }
+    .lg-frame::after { top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(var(--px, 0px)); }
+    .lg-dial { position: relative; width: 66%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+      border: 3px solid #f2e3c6; box-shadow: 0 0 0 10px #2a221c, 0 0 0 13px rgba(242, 227, 198, .5);
+      transform: translate(var(--px, 0px), var(--py, 0px)); }
+    .lg-sweep { position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(rgba(176, 32, 42, .85) 0 var(--sw, 0deg), transparent var(--sw, 0deg)); }
+    .lg-num { position: relative; font: 400 clamp(64px, 20vmin, 150px)/1 Rye, Georgia, serif; text-shadow: 3px 3px 0 #000; }
+    .lg-num.pop { animation: lg-pop .35s cubic-bezier(.175, .885, .32, 1.275); }
+    @keyframes lg-pop { from { transform: scale(1.5); opacity: .2; } }
+    .lg-hud { position: absolute; left: 0; right: 0; bottom: max(28px, 6vh); display: flex; flex-direction: column; align-items: center; gap: 10px;
+      font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+    .lg-bar { width: min(62vmin, 440px); height: 6px; border: 1.5px solid #f2e3c6; border-radius: 9px; overflow: hidden; }
+    .lg-bar i { display: block; height: 100%; width: 100%; background: #d4a017; transform-origin: left; transform: scaleX(var(--p, .04)); transition: transform .35s ease; }
+    .lg-row { display: flex; gap: 18px; opacity: .8; }
+    .lg-rec::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #b0202a; animation: lg-blink 1s steps(2) infinite; }
+    @keyframes lg-blink { 50% { opacity: 0; } }
+    .lg-tip { position: absolute; top: max(24px, 5vh); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .55; }
+    .lg-flash { position: absolute; inset: 0; background: #fff6e2; opacity: 0; pointer-events: none; }
+    .lg-flash.go { animation: lg-flash .3s ease-out; }
+    @keyframes lg-flash { from { opacity: .55; } }
+    .lg-burn { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle, #fff6e2 0, #d4a017 30%, #b0202a 55%, transparent 72%); mix-blend-mode: screen; animation: lg-burn .6s ease-out forwards; }
+    @keyframes lg-burn { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .leader::before, .lg-rec::before { animation: none; } }
+  </style>
 </head>
 <body>
+  <div class="leader" id="leader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4">
+    <p class="lg-tip">click to slate a take</p>
+    <div class="lg-frame" id="lg-frame">
+      <div class="lg-dial"><div class="lg-sweep" id="lg-sweep"></div><span class="lg-num" id="lg-num">3</span></div>
+      <div class="lg-flash" id="lg-flash"></div>
+    </div>
+    <div class="lg-hud">
+      <div class="lg-bar"><i id="lg-bar"></i></div>
+      <div class="lg-row"><span class="lg-rec" id="lg-msg">loading reels</span><span id="lg-takes">take 1</span></div>
+    </div>
+  </div>
+  <script>
+    // Loader: progress comes from main.js via window.__leader.step(p, msg); done() rolls the last frame.
+    (function () {
+      var el = document.getElementById('leader'), num = document.getElementById('lg-num'), bar = document.getElementById('lg-bar');
+      var msg = document.getElementById('lg-msg'), takes = document.getElementById('lg-takes'), frame = document.getElementById('lg-frame');
+      var flash = document.getElementById('lg-flash'), sweep = document.getElementById('lg-sweep');
+      var p = 0.04, shown = 3, take = 1, finished = false, t0 = performance.now();
+      function set(v) {
+        p = Math.max(p, Math.min(1, v));
+        bar.style.setProperty('--p', p);
+        el.setAttribute('aria-valuenow', Math.round(p * 100));
+        var n = p < 0.4 ? 3 : p < 0.75 ? 2 : 1;
+        if (n !== shown) { shown = n; num.textContent = n; num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); }
+      }
+      // creep forward on its own while the bundle downloads, so it never looks stuck
+      var creep = setInterval(function () { if (p < 0.3) set(p + 0.01); }, 120);
+      // the sweep fills the dial once a second, like a real academy leader
+      (function spin(now) {
+        if (finished) return;
+        sweep.style.setProperty('--sw', ((now - t0) % 1000) / 1000 * 360 + 'deg');
+        requestAnimationFrame(spin);
+      })(t0);
+      // interactive: the crosshair follows you; a click slates a take (flash + film burn where you clicked)
+      el.addEventListener('pointermove', function (e) {
+        var r = frame.getBoundingClientRect();
+        frame.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5) * 18 + 'px');
+        frame.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5) * 18 + 'px');
+      });
+      el.addEventListener('pointerdown', function (e) {
+        take++; takes.textContent = 'take ' + take;
+        flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+        frame.classList.add('hit'); setTimeout(function () { frame.classList.remove('hit'); }, 120);
+        var b = document.createElement('span'); b.className = 'lg-burn';
+        b.style.left = e.clientX + 'px'; b.style.top = e.clientY + 'px';
+        el.appendChild(b); setTimeout(function () { b.remove(); }, 650);
+      });
+      window.__leader = {
+        step: function (v, text) { set(v); if (text) msg.textContent = text; },
+        done: function () {
+          if (finished) return;
+          clearInterval(creep); set(1); msg.textContent = take > 1 ? "that's take " + take + ' — action!' : 'action!';
+          // fast loads skip the show; otherwise hold the "1" for a beat
+          var wait = performance.now() - t0 < 500 ? 0 : 320;
+          setTimeout(function () {
+            finished = true; flash.classList.add('go'); el.classList.add('out');
+            setTimeout(function () { el.remove(); }, 600);
+          }, wait);
+        }
+      };
+      // never trap anyone behind the loader if the script fails
+      setTimeout(function () { window.__leader.done(); }, 15000);
+    })();
+  </script>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
   <a class="skip" href="#about">Skip to content</a>
 

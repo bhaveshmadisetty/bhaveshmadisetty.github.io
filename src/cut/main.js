@@ -6,6 +6,7 @@ import { createFace } from './face.js';
 import { buildFaceArt, scribble, doodle, DOODLE_NAMES, handOpen, impactBurst, heldNote, armSleeve, helper, closeSign, padPair } from './art.js';
 import { createBrief } from './brief.js';
 import { sound } from './sound.js';
+import { initEgg } from './egg.js';
 import handOpenUrl from './assets/hand-open.webp';
 import handFistUrl from './assets/hand-fist.webp';
 import signUrl from './assets/close-sign.webp';
@@ -27,7 +28,20 @@ const canvas = document.getElementById('stage');
 const root = document.documentElement;
 const VIEW_H = 4.142;
 const BASE = 0.825;
-let maxDpr = 2; // lowered when WebGL is software-rendered (see gl.js)
+// quality tiers (gl.js picks one from the GPU name; the loop steps down if frames stay slow)
+//  dpr: render-resolution cap · idleSkip: only draw when something on screen changed · fps: frame cap
+const TIERS = {
+  high: { dpr: 2, idleSkip: false, fps: 0 },
+  mid: { dpr: 1.5, idleSkip: false, fps: 0 },
+  low: { dpr: 0.5, idleSkip: true, fps: 30 }
+};
+const TIER_ORDER = ['high', 'mid', 'low'];
+let tierName = 'high', tier = TIERS.high;
+let maxDpr = 2;
+function setTier(name) {
+  tierName = name; tier = TIERS[name]; maxDpr = tier.dpr;
+  root.dataset.gpu = name;
+}
 
 async function fontsReady() {
   const want = ['400 40px Rye', 'italic 400 20px Fraunces', '400 14px "JetBrains Mono"', '500 30px Caveat'];
@@ -89,27 +103,47 @@ function doodleSpecs(L) {
   }));
 }
 
+// loader (inline in index.html): report progress, and yield a frame so the countdown can repaint
+// between the heavy synchronous steps
+const lead = (p, msg) => window.__leader && window.__leader.step(p, msg);
+const leadDone = () => window.__leader && window.__leader.done();
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
 async function boot() {
+  lead(0.32, 'syncing fonts');
   renderContent();
   await fontsReady();
+  lead(0.45, 'warming up the gpu');
+  await nextFrame();
 
   let renderer = null;
   try { renderer = createRenderer(canvas); } catch (err) { console.warn('[cut] WebGL2 failed', err); }
   if (!renderer) {
     root.classList.add('no-webgl');
     root.classList.add('is-ready');
+    leadDone();
     return;
   }
-  if (renderer.soft) { maxDpr = 0.5; root.classList.add('soft-gl'); }
+  {
+    // ?gpu=high|mid|low forces a tier (for testing); phones never start above mid
+    const forced = new URLSearchParams(location.search).get('gpu');
+    let t = TIERS[forced] ? forced : renderer.tier;
+    if (!TIERS[forced] && !desktop && t === 'high') t = 'mid';
+    setTier(t);
+  }
 
   // the drawer interaction (finger → panel) is a desktop, landscape thing; touch keeps the scrolling page
   const drawerMode = desktop && layout().landscape;
 
   /* ----- art → sprite textures ----- */
+  lead(0.55, 'drawing the face');
+  await nextFrame();
   const art = buildFaceArt();
   for (const [part, states] of Object.entries(art)) {
     for (const [state, v] of Object.entries(states)) renderer.setSprite(`${part}:${state}`, v.raw, v.cut);
   }
+  lead(0.72, 'inking the doodles');
+  await nextFrame();
   // doodle icons live only in the FINAL CUT: the RAW take gets an empty (transparent) canvas of the same size
   for (const n of DOODLE_NAMES) {
     const cut = doodle(n, 'cut'), blank = document.createElement('canvas');
@@ -240,6 +274,7 @@ async function boot() {
 
   const face = createFace({ desktop, reducedMotion, titleBase: `${PROFILE.name} — Creative Developer` });
   face.setTitle('default');
+  initEgg({ face, sound, reducedMotion });
   let L = layout();
   let scribbles = [];
   if (drawerMode) { root.classList.add('drawer-mode'); gsap.set(document.getElementById('panel'), { xPercent: 115 }); }
@@ -286,6 +321,8 @@ async function boot() {
       scribbles.push({ ...d, hw: d.half, hh: d.half, ox: 0, anim: old ? old.anim : { s: reducedMotion ? 1 : 0.5, vis: reducedMotion ? 1 : 0 } });
     }
   }
+  lead(0.88, 'cutting the reel');
+  await nextFrame();
   paint();
 
   /* ----- intro: delay .5 → face at .1, scribbles at .1 (vis) ----- */
@@ -574,11 +611,30 @@ async function boot() {
   const onion = { frames: [], tick: -1, fade: 0 };
   const dropRing = document.getElementById('drop-ring');
   let last = performance.now(), frames = 0, tick = 0, time = 0, hold = 0;
+  // adaptive quality: frame-time average, how long it has stayed slow, and when the tier last changed
+  let ema = 0, slowFor = 0, tierSince = performance.now();
+  // low tier: skip drawing when nothing changed (the reveal trail keeps fading for ~1.2 s after a change)
+  let lastSig = '', activeUntil = 0, lastTick = -1;
   function loop(now) {
     requestAnimationFrame(loop);
-    const dt = Math.min(50, now - last);
+    if (tier.fps && now - last < 1000 / tier.fps - 2) return;
+    const rawDt = now - last;
+    const dt = Math.min(50, rawDt);
     last = now;
-    if (!heroOnScreen || document.hidden) return;
+    if (!heroOnScreen || document.hidden) { slowFor = 0; return; }
+    // step down a tier if frames stay under ~40 fps for 2 s (ignoring the first 2 s after load or a change)
+    if (!tier.fps && now - tierSince > 2000) {
+      ema = ema ? ema + (rawDt - ema) * 0.1 : rawDt;
+      slowFor = ema > 25 ? slowFor + rawDt : 0;
+      if (slowFor > 2000) {
+        const next = TIER_ORDER[TIER_ORDER.indexOf(tierName) + 1];
+        if (next) {
+          console.info(`[cut] frames slow (${ema.toFixed(0)} ms) on "${tierName}" tier — stepping down to "${next}"`);
+          setTier(next); paint(); brief && brief.layout(L);
+          tierSince = now; ema = 0; slowFor = 0;
+        }
+      }
+    }
     time += dt / 1000;
     frames++;
     // stepped tick every 16 rendered frames at 1×; J/L shuttle speeds it up, K freezes it
@@ -659,12 +715,22 @@ async function boot() {
       Object.assign(signBtn.style, { left: `${sx - sh * 0.62}px`, top: `${sy - sh * 0.9}px`, width: `${sh * 1.24}px`, height: `${sh * 1.7}px` });
     }
 
+    const stamp = reducedMotion || drawerOpen || !holding ? 0 : 1;
+    if (tier.idleSkip) {
+      let sig = `${stamp}|${hold.toFixed(3)}|${wipe.v.toFixed(3)}|${ptr.smooth[0].toFixed(3)},${ptr.smooth[1].toFixed(3)}`;
+      for (const s of list) sig += `|${s.id}${s.x.toFixed(1)},${s.y.toFixed(1)},${s.hw.toFixed(1)},${s.hh.toFixed(1)},${(s.vis ?? 1).toFixed(2)}${s.S ? s.S.map((v) => v.toFixed(3)).join() : ''}`;
+      // motion keeps drawing for 1.2 s (the reveal trail fades out); the stepped boil tick draws one frame
+      if (sig !== lastSig) { lastSig = sig; activeUntil = now + 1200; }
+      else if (now > activeUntil && tick === lastTick) return;
+      lastTick = tick;
+    }
+
     renderer.frame({
       list, tick, time,
       mouse: ptr.smooth, vel,
       // the face itself shouldn't smear the reveal while it's being dragged
       // the reveal only paints while the button is held (click + drag); plain hovering changes nothing
-      stamp: reducedMotion || drawerOpen || !holding ? 0 : 1,
+      stamp,
       hold, wipe: wipe.v, wipeAt: wipe.at,
       face: { x: face.head.x, y: face.head.y, r: face.head.half * 1.3 },
       boil: reducedMotion ? 0 : 1
@@ -679,6 +745,7 @@ async function boot() {
   document.querySelectorAll('.sec-head, .row, .chip, .talk > *').forEach((n) => { n.classList.add('reveal'); io.observe(n); });
 
   root.classList.add('is-ready');
+  leadDone();
 }
 
-boot();
+boot().catch((err) => { console.error('[cut] boot failed', err); leadDone(); });
