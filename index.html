@@ -3,63 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bhavesh — Shorts Editor. Padhle. Vedantu. Truemeds.</title>
-  <meta name="description" content="I edit founder shorts that don't look like founder shorts. Editor on Padhle (4.2M subs), Vedantu, and a Series-B D2C health brand." />
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="Bhavesh — Shorts Editor" />
-  <meta property="og:description" content="I edit founder shorts that don't look like founder shorts." />
-  <meta property="og:image" content="/og.png" />
-  <meta property="og:url" content="https://bhavesh.me" />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-
+  <title>Bhavesh Madisetty — Creative Developer</title>
+  <meta name="description" content="Bhavesh Madisetty — creative developer. Years of video storytelling, now building AI products that feel simple and human." />
+  <meta name="theme-color" content="#7A2230" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%231a1410%27/%3E%3Ctext x=%2729%27 y=%2747%27 font-family=%27Georgia,serif%27 font-size=%2740%27 text-anchor=%27middle%27 fill=%27%23f2e3c6%27%3EB%3C/text%3E%3Ccircle cx=%2750%27 cy=%2745%27 r=%275%27 fill=%27%23b0202a%27/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Bungee&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=JetBrains+Mono:wght@400&family=VT323&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="/src/style.css" />
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Bhavesh",
-    "jobTitle": "Video Editor & AI Engineer",
-    "url": "https://bhavesh.me"
-  }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Rye&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <!-- Persistent top bar: OUTSIDE the canvas (per DESIGN.md §3) -->
-  <header id="topbar">
-    <div id="topbar-logos">
-      <!-- TODO: replace text with greyscale logo PNGs (Padhle, Vedantu, Truemeds) -->
-      <span class="logo-placeholder">PADHLE</span>
-      <span class="logo-placeholder">VEDANTU</span>
-      <span class="logo-placeholder">TRUEMEDS</span>
-    </div>
-    <a id="skip-link" href="/pitch/">Skip the game →</a>
-    <a id="whatsapp-pill" href="https://wa.me/910000000000?text=Hey%20Bhavesh%20%E2%80%94%20saw%20bhavesh.me.%20I%20run%20%5Bbrand%5D.%20Looking%20at%20shorts%20editing%20for%20our%20founder%20content.%20Got%20a%20sec%3F" target="_blank" rel="noopener">WhatsApp Bhavesh</a>
-  </header>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
+  <a class="skip" href="#about">Skip to content</a>
 
-  <!-- Mobile gate: rendered instead of the game below 900px (per DESIGN.md §14) -->
-  <div id="mobile-gate" hidden>
-    <h1>I edit founder shorts that don't look like founder shorts.</h1>
-    <div class="gate-logos">
-      <span>PADHLE</span><span>VEDANTU</span><span>TRUEMEDS</span>
+  <!-- ============ HERO: the character in the cutting room ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <h1 id="hero-title" class="sr-only">Bhavesh Madisetty</h1>
+
+    <header class="bar">
+      <a class="mark" href="/" aria-label="Home">Bhavesh<span class="mark-last"> Madisetty</span><span>.</span></a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#about">About</a>
+        <a href="#experience">Experience</a>
+        <a href="#work">Projects</a>
+        <a href="#credits">Achievements</a>
+        <a class="pill pill-red" href="#talk">Contact</a>
+      </nav>
+    </header>
+
+    <div class="hud" aria-hidden="true">
+      <span class="rec"><i></i>REC</span>
+      <span class="tc" id="tc">00:00:00:00</span>
+      <span class="shuttle" id="shuttle">▶ 1×</span>
     </div>
-    <a class="gate-cta" href="https://wa.me/910000000000?text=Hey%20Bhavesh%20%E2%80%94%20saw%20bhavesh.me.%20I%20run%20%5Bbrand%5D.%20Looking%20at%20shorts%20editing%20for%20our%20founder%20content.%20Got%20a%20sec%3F">WhatsApp Bhavesh</a>
-    <a class="gate-secondary" href="/pitch/">See the work →</a>
-    <p class="gate-note">Open on desktop for the full experience.</p>
+
+    <div class="briefs" id="briefs" role="group" aria-label="Briefs you can hand him"></div>
+    <div class="drop-ring" id="drop-ring" aria-hidden="true"><span>drop!</span></div>
+
+    <div class="tl" id="tl" role="group" aria-label="Timeline">
+      <p class="tl-cap" aria-hidden="true"><span>timeline · hand him a note</span><span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> scrub · <kbd>C</kbd> final cut</span></p>
+      <div class="tl-row"><span class="tl-lab">V1</span><div class="tl-track" id="tl-v1"></div></div>
+      <div class="tl-row"><span class="tl-lab">AI</span><div class="tl-track tl-agent" id="tl-a1"></div></div>
+      <div class="tl-head" id="tl-head" aria-hidden="true"></div>
+    </div>
+    <p class="sr-only" id="agent-live" aria-live="polite"></p>
+
+    <p class="hint" id="hint">
+      <span class="hint-desk">Hand me a note · click &amp; drag to cut · drag my face · <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> scrub · <kbd>C</kbd> final cut</span>
+      <span class="hint-touch">Tap <b>Final cut</b> to see the edit</span>
+    </p>
+
+    <button class="toggle" id="toggle" type="button" aria-pressed="false" aria-label="Final cut">
+      <span class="t-raw">Raw</span><span class="t-knob"></span><span class="t-cut">Final cut</span>
+    </button>
+  </section>
+
+  <!-- sound: the toggle, plus a volume slider that springs out beside it while sound is on -->
+  <div class="snd-dock" id="snd-dock">
+    <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Sound and music"><span class="snd-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><svg class="snd-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3.5 9.5h3.6L12 5.4v13.2l-4.9-4.1H3.5z"/><path class="on" d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="m15.8 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg><span class="snd-l">sound off</span></button>
+    <div class="vol" id="vol">
+      <input class="vol-r" id="vol-r" type="range" min="0" max="100" step="1" value="84" aria-label="Volume" />
+      <output class="vol-v" id="vol-v" for="vol-r" aria-hidden="true">84</output>
+    </div>
   </div>
 
-  <!-- Phaser mounts here -->
-  <div id="game-root"></div>
+  <button class="sign-hit" id="sign-hit" type="button" aria-label="Close panel"></button>
 
-  <!-- DOM modal layer for iframes/YouTube (per DESIGN.md §14 — iframes can't render in canvas) -->
-  <div id="modal-root" hidden></div>
+  <!-- ============ PANEL ============ -->
+  <main class="panel" id="panel" tabindex="-1" aria-label="Portfolio">
+    <section id="about" class="sec">
+      <header class="sec-head">
+        <p class="eyebrow">01 — About</p>
+        <h2 id="about-headline"></h2>
+      </header>
+      <p class="lede" id="about-text"></p>
+      <p class="meta" id="about-loc"></p>
+    </section>
 
-  <script type="module" src="/src/main.js"></script>
+    <section id="experience" class="sec">
+      <header class="sec-head">
+        <p class="eyebrow">02 — Experience</p>
+        <h2>The timeline.</h2>
+      </header>
+      <ol class="list" id="xp"></ol>
+    </section>
+
+    <section id="work" class="sec">
+      <header class="sec-head">
+        <p class="eyebrow">03 — Projects</p>
+        <h2>Selected <em>projects.</em></h2>
+        <p class="meta">Every project, storyboarded. The Kestra shots open the actual merged PRs.</p>
+      </header>
+      <ol class="list" id="projects"></ol>
+      <ul class="chips" id="skills" aria-label="Skills"></ul>
+    </section>
+
+    <section id="credits" class="sec">
+      <header class="sec-head">
+        <p class="eyebrow">04 — Achievements</p>
+        <h2>Milestones &amp; <em>recognition.</em></h2>
+      </header>
+      <ol class="list credits" id="credits-list" aria-label="Awards and credentials"></ol>
+      <h3 class="sub-head">Writing</h3>
+      <ol class="list notes" id="notes" aria-label="Writing"></ol>
+    </section>
+
+    <section id="talk" class="sec talk">
+      <p class="eyebrow">05 — Contact</p>
+      <h2>Let’s build <em>something.</em></h2>
+      <div class="talk-ctas" id="links"></div>
+    </section>
+
+    <footer class="foot">
+      <span>© <span id="year"></span> <span id="foot-name"></span></span>
+      <span>Drawn, cut &amp; coded by hand.</span>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/cut/main.js"></script>
 </body>
 </html>

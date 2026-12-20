@@ -1,0 +1,274 @@
+// All copy for the site. Sources: Bhavesh's LinkedIn profile export (Profile.pdf), his public
+// LinkedIn posts (see linkedin-posts.md) and his public GitHub READMEs. Nothing here is invented.
+// Positioning: creative developer — an engineer who came up through video & storytelling.
+
+export const PENDING = false;
+
+export const PROFILE = {
+  name: 'Bhavesh Madisetty',
+  first: 'Bhavesh',
+  role: 'creative developer',
+  tagline: 'I build AI agents', // the hero line in normal (RAW) mode; Final Cut answers with '— who still edits video'
+  headline: 'Creative developer.',
+  headlineEm: 'Code with an editor’s eye.',
+  about:
+    'I spent years in creative video production — 15+ clients, turning ideas into stories and visuals people actually connect with. ' +
+    'Now I build AI products the same way: complex systems that feel simple, intuitive and human.\n\n' +
+    'CSE (AI/ML) at Rathinam. Forward-deployed engineer at SkySync, building AI agents on Claude. ' +
+    'Google Student Ambassador, and founder of Rathinam’s first AWS Student Builder Group. I respond fast. I ship faster.',
+  location: 'Greater Chennai Area, India',
+  linkedin: 'https://www.linkedin.com/in/bhaveshmadisetty/',
+  github: 'https://github.com/bhaveshmadisetty',
+  email: 'bhaveshleader@gmail.com'
+};
+
+// { role, org, period, blurb }
+export const EXPERIENCE = [
+  {
+    org: 'AWS Student Builder Group',
+    role: 'Founder & Group Leader · Rathinam',
+    period: 'Nov 2026 — now',
+    blurb: 'Founding team of the first AWS Student Builder Group on campus: hands-on AWS workshops from cloud basics to real deployments, build sessions and hackathons.'
+  },
+  {
+    org: 'SkySync',
+    role: 'Forward-Deployed Engineer',
+    period: 'Nov 2026 — now',
+    blurb: 'Part of the FDE Network of Claude Certified Architects — designing, building and deploying AI agents on Claude for SkySync clients.'
+  },
+  {
+    org: 'Google Student Ambassadors',
+    role: 'Gemini Student Ambassador',
+    period: 'Jul 2026 — now',
+    blurb: 'Bringing AI closer to students — ran a Gemini session on Google Meet for 40 of them.'
+  },
+  {
+    org: 'Kestra',
+    role: 'Open Source Contributor',
+    period: 'Oct — Nov 2026',
+    blurb: '6 merged plugin PRs: Defender XDR tasks for Microsoft 365, Confluence pagination, Power BI token refresh, Telegram file attachments, Sentry reporting and Grok examples.'
+  },
+  {
+    org: 'SafeStorage',
+    role: 'Data Analyst Intern',
+    period: 'Jul — Sep 2026',
+    blurb: 'Mapped digital visibility with SEMrush, Ahrefs and SimilarWeb, then prototyped an AI voice agent (speech → language model → voice) and compared voice-agent stacks on latency, reliability and cost per minute.'
+  },
+  { org: 'Padhle Akshay', role: 'Video Editor', period: '2022 — 2025', blurb: 'Strategy videos for students.' },
+  { org: 'Freelance', role: 'Video Editor', period: '2022 — 2026', blurb: '15+ clients over 2+ years — making other people’s brands look good.' },
+  { org: 'YouTube', role: 'Content Creator', period: '2022 — 2023', blurb: '' },
+  { org: 'SEC Tech Creation', role: 'Intern', period: '2022 — 2023', blurb: '' }
+];
+
+// Projects as storyboards: each one is a scene of hand-drawn shots.
+// Every caption comes from Profile.pdf, his LinkedIn posts or the project's own public README.
+// icon = a pencil pictogram key from ui.js (P).
+export const PROJECTS = [
+  {
+    title: 'Arbiter',
+    note: 'Best Use of Gemma 4 · team of 4, I orchestrated the build',
+    links: [],
+    shots: [
+      { icon: 'radar', head: 'The brief', text: 'Drift monitors raise alarms. Arbiter explains why the drift happened and whether it matters.' },
+      { icon: 'gem', head: 'Gemma 4, four roles', text: 'Reasoner, Evaluator, Operator, Narrator — retrain, roll back, investigate, or do nothing.' },
+      { icon: 'users', head: 'Human in the loop', text: 'Low confidence goes to a person, with a plain-English reason.' },
+      { icon: 'check', head: 'The replay', text: '20-event replay: 20/20 root causes right, 60% fewer alerts, 96 tests passing.' }
+    ]
+  },
+  {
+    title: 'ClauseForge',
+    note: 'Coding tasks for AI agents · team Last of Us, Top 15 at the InnoData AI Hackathon',
+    links: [{ label: 'Code', href: 'https://github.com/bhaveshmadisetty/ClauseForge' }],
+    shots: [
+      { icon: 'editor', head: 'The brief', text: 'A factory that builds real coding challenges for AI agents, checked for fairness and solvability.' },
+      { icon: 'check', head: 'Validated', text: '9 of 9 generated tasks accepted — 210 fail-to-pass tests, 62/62 near-miss mutants caught.' },
+      { icon: 'shield', head: 'No regressions', text: '1,436 regression tests protect every task, all set in the pallets/click codebase.' },
+      { icon: 'bulb', head: 'Blind solve', text: 'Opus solved 9/9, Haiku 7/9.' },
+      { icon: 'coin', head: 'Cheap to run', text: 'About $0.89 per accepted task (API-equivalent estimate).' }
+    ]
+  },
+  {
+    title: 'Kestra plugins',
+    note: '6 merged open-source PRs',
+    links: [{ label: 'GitHub', href: 'https://github.com/bhaveshmadisetty' }],
+    shots: [
+      { icon: 'shield', head: 'Microsoft 365', text: 'Defender XDR tasks: alerts, incidents, threat hunting.', href: 'https://github.com/kestra-io/plugin-microsoft365/pull/130' },
+      { icon: 'pages', head: 'Confluence', text: 'Cursor pagination fixed — List now gets every page.', href: 'https://github.com/kestra-io/plugin-confluence/pull/76' },
+      { icon: 'key', head: 'Power BI', text: 'A fresh access token for every dataset refresh.', href: 'https://github.com/kestra-io/plugin-powerbi/pull/104' },
+      { icon: 'send', head: 'Telegram', text: 'Send files from Kestra storage as attachments.', href: 'https://github.com/kestra-io/plugin-telegram/pull/56' },
+      { icon: 'bell', head: 'Sentry', text: 'Events now report for warning and success runs too.', href: 'https://github.com/kestra-io/plugin-sentry/pull/74' },
+      { icon: 'regex', head: 'Transform', text: 'Two Grok parsing examples fixed to run as documented.', href: 'https://github.com/kestra-io/plugin-transform/pull/131' }
+    ]
+  },
+  {
+    title: 'Meera',
+    note: 'Hinglish voice agent for a kirana shop · 10 days, in public',
+    links: [
+      { label: 'Code', href: 'https://github.com/bhaveshmadisetty/voice-for-bharat-bhavesh' },
+      { label: 'Write-up', href: 'https://dev.to/itzbhavs/i-built-a-voice-agent-that-answers-a-kirana-shops-phone-in-hinglish-heres-everything-i-learned-3765' }
+    ],
+    shots: [
+      { icon: 'phone', head: 'The brief', text: 'Answer Sharma Kirana Store’s phone in Hinglish — take the order, read it back, never invent a price.' },
+      { icon: 'chart', head: 'Live mandi rates', text: 'Prices from the Government of India daily feed. The maths runs in code; the model only reads the final number.' },
+      { icon: 'lock', head: 'Consent in code', text: 'Remembers a customer only after a real “yes” — a first name and the order, nothing more.' },
+      { icon: 'users', head: 'Handoff', text: 'Returns go to Kavita, a specialist agent, on the same call with the context.' },
+      { icon: 'check', head: 'Honest metrics', text: 'A dashboard that counts “not reached”, not “failed”, and groups failures by cause.' },
+      { icon: 'bolt', head: 'Stack', text: 'Murf Falcon voice, LiveKit, Deepgram, SQLite memory, a Next.js front end.' }
+    ]
+  },
+  {
+    title: 'SkillPath AI',
+    note: 'Seven-agent career coach · PromptWars × RTC',
+    links: [
+      { label: 'Live', href: 'https://skillpath-ai123456.streamlit.app/' },
+      { label: 'Code', href: 'https://github.com/bhaveshmadisetty/skillpath-ai' }
+    ],
+    shots: [
+      { icon: 'route', head: 'The brief', text: 'An AI career coach that finds your skill gaps and adapts as you progress.' },
+      { icon: 'users', head: 'Seven agents', text: 'Profile, CareerMatch, Roadmap, Resource, Assessment, Evaluator, Mentor.' },
+      { icon: 'quiz', head: 'Prove it', text: 'Quiz results feed the Evaluator, which reshapes the roadmap.' },
+      { icon: 'check', head: 'AI explains, code decides', text: 'Python, Streamlit and Gemini, with offline fallbacks and 92 tests.' }
+    ]
+  },
+  {
+    title: 'Saferena',
+    note: 'RAG mental-health platform',
+    links: [
+      { label: 'Live', href: 'https://saferena.vercel.app' },
+      { label: 'Code', href: 'https://github.com/bhaveshmadisetty/saferena' }
+    ],
+    shots: [
+      { icon: 'chat', head: 'The brief', text: 'Built in three weeks for a friend: free, private, no account. Not a therapist — and it says so.' },
+      { icon: 'book', head: 'Retrieve', text: 'RAG pipeline — TF-IDF vs MiniLM embeddings benchmarked, Hinglish queries included.' },
+      { icon: 'shield', head: 'Keep it safe', text: 'Crisis classifier tested on 101 labelled messages; zero missed high-risk cases is a hard test.' },
+      { icon: 'rocket', head: 'Ship', text: 'The full pipeline broke Vercel’s 512 MB limit, so a ~1 MB TF-IDF build ships — both live in one codebase.' }
+    ]
+  },
+  {
+    title: 'LANITE',
+    note: 'Offline voice typing for Windows',
+    links: [{ label: 'Code', href: 'https://github.com/bhaveshmadisetty/lanite' }],
+    shots: [
+      { icon: 'lock', head: 'The brief', text: 'Couldn’t afford ₹1,000+ a month for voice typing, so I built my own — your voice never leaves your computer.' },
+      { icon: 'mic', head: 'Hold to talk', text: 'Hold Ctrl + Win and speak; Silero VAD trims the silence.' },
+      { icon: 'bolt', head: 'Transcribe', text: 'faster-whisper (CTranslate2), 100% local — about 4× faster in v2.0.' },
+      { icon: 'cursor', head: 'Type anywhere', text: 'Words land at your cursor — VS Code, Word, Discord.' },
+      { icon: 'film', head: 'The launch ad', text: 'I cut its 30-second motion-graphics launch ad.' }
+    ]
+  },
+  {
+    title: 'JustiFlow IN',
+    note: 'AI judicial workflow portal · team project, Yudhishthira at Rathinam',
+    links: [{ label: 'Live', href: 'https://justi-flow.vercel.app/' }],
+    shots: [
+      { icon: 'scale', head: 'The brief', text: 'Not another digital filing cabinet — a court workflow that thinks.' },
+      { icon: 'users', head: 'Four desks', text: 'Role-based dashboards for judges, advocates, clerks and citizens.' },
+      { icon: 'lock', head: 'E-filing', text: 'Encrypted filing, auto-tagged with a 16-digit CNR.' },
+      { icon: 'calendar', head: 'Smart scheduling', text: 'ML scores case complexity to balance load; hearings land conflict-free.' },
+      { icon: 'rocket', head: 'Stack', text: 'Next.js, Tailwind, Supabase and FastAPI on Vercel.' }
+    ]
+  },
+  {
+    title: 'Smart Cargo',
+    note: 'Theft detection · TNImpact hackathon',
+    links: [],
+    shots: [
+      { icon: 'truck', head: 'The brief', text: 'An IoT hardware hackathon, and we had no hardware — so the whole system runs on the web.' },
+      { icon: 'chart', head: 'Telemetry', text: 'Motion, door, vibration and temperature, simulated in real time.' },
+      { icon: 'radar', head: 'Edge ML', text: 'Flagged a “Physical Breach” at 99% confidence in the live demo.' },
+      { icon: 'shield', head: 'Jammer defence', text: 'Reacts when the GPS/GSM network drops.' }
+    ]
+  },
+  {
+    title: 'Noise landing page',
+    note: 'Scroll-driven landing page concept',
+    links: [{ label: 'Live', href: 'https://noise-airwave-6.vercel.app/' }],
+    shots: [
+      { icon: 'film', head: 'The brief', text: 'A page that sells, not a brochure — dark palette, warm gold, lots of air.' },
+      { icon: 'layers', head: 'Exploded view', text: 'A product teardown that comes apart as you scroll.' },
+      { icon: 'play', head: '45 frames', text: 'Scroll-synced frames, preloaded and tied to the render loop.' },
+      { icon: 'bolt', head: 'Make it load', text: '15 MB of assets against 3G, plus mobile viewport layout fixes.' }
+    ]
+  },
+  {
+    title: 'CodeLens',
+    note: 'AI code execution + explanation',
+    links: [],
+    shots: [
+      { icon: 'editor', head: 'Write', text: 'Code in a Monaco editor, right in the browser.' },
+      { icon: 'play', head: 'Run', text: 'Judge0 executes it.' },
+      { icon: 'bulb', head: 'Explain', text: 'deepseek-coder, running locally through Ollama: explain, fix my code, smart hint.' }
+    ]
+  }
+];
+
+// Achievements (section id "credits"): awards, selections and credentials — each one from his own posts.
+// Ordered by weight, biggest first (the user's call): selections & leadership, then certs, then wins.
+export const CREDITS = [
+  { award: 'Founder & Group Leader', where: 'AWS Student Builder Group · Rathinam’s first', for: 'Selected 2026' },
+  { award: 'Claude Certified Architect', where: 'Anthropic', for: 'Foundations' },
+  { award: 'Google Student Ambassador', where: 'Google · Gemini', for: 'Selected 2026' },
+  { award: 'Best Use of Gemma 4', where: 'Hacktoberfest Hack Day Coimbatore 2026', for: 'Arbiter' },
+  { award: 'Grand Finalist', where: 'India Runs On Voice · Scaler × Wispr Flow', for: 'Top 500 of 30,000+' },
+  { award: 'Top 15 Finalist', where: 'InnoData AI Hackathon', for: 'ClauseForge' },
+  { award: 'Gold Medal', where: 'NPTEL · IIT Madras', for: 'Joy of Computing Using Python' },
+  { award: 'Aptis — C', where: 'British Council', for: 'CEFR C level' }
+];
+
+// Writing: things he has written in public.
+export const NOTES = [
+  {
+    title: 'A teammate’s GitHub was hijacked — and the malware landed in my repo',
+    where: 'LinkedIn',
+    href: 'https://www.linkedin.com/posts/bhaveshmadisetty_cybersecurity-github-opensource-share-7534309840836354048-fJvd/'
+  },
+  {
+    title: 'I built a voice agent that answers a kirana shop’s phone in Hinglish',
+    where: 'DEV',
+    href: 'https://dev.to/itzbhavs/i-built-a-voice-agent-that-answers-a-kirana-shops-phone-in-hinglish-heres-everything-i-learned-3765'
+  },
+  {
+    title: 'A model claiming “they agreed” is not consent',
+    where: 'LinkedIn',
+    href: 'https://www.linkedin.com/posts/bhaveshmadisetty_ai-voiceai-voiceagents-share-7493350042422943744-4zH7/'
+  },
+  {
+    title: 'You didn’t build a landing page. You built a brochure.',
+    where: 'LinkedIn',
+    href: 'https://www.linkedin.com/posts/bhaveshmadisetty_if-your-landing-page-can-be-built-in-an-hour-ugcPost-7449031644361154560-cukK/'
+  },
+  {
+    title: 'My first open-source PR: file sending for Kestra’s Telegram plugin',
+    where: 'LinkedIn',
+    href: 'https://www.linkedin.com/posts/bhaveshmadisetty_opensource-hacktoberfest-kestra-ugcPost-7515828369733742593-nM6L/'
+  },
+  {
+    title: 'Making an agent work is exciting. Making it work reliably is engineering.',
+    where: 'LinkedIn',
+    href: 'https://www.linkedin.com/posts/bhaveshmadisetty_claudeai-anthropic-agenticai-share-7527663797940154368-Z8My/'
+  }
+];
+
+export const SKILLS = [
+  'Python', 'FastAPI', 'RAG / LLM systems', 'Voice AI agents', 'Agentic AI', 'MCP', 'LiveKit', 'React', 'Next.js',
+  'Streamlit', 'Java', 'Edge AI', 'Video editing', 'Motion graphics', 'Visual storytelling', 'Claude Certified Architect', 'Design thinking'
+];
+
+// Sticky-note briefs a visitor can hand him. Each one is a scripted "agent run":
+// the steps are shown as tool calls, dropped onto the timeline as clips, then the
+// matching section cuts in. Step labels only reference facts already on the page.
+export const BRIEFS = [
+  { id: 'work', prompt: 'roll the showreel.', section: 'work', steps: ['find(projects)', 'open(arbiter)', 'open(clauseforge)', 'open(kestra)'] },
+  { id: 'why', prompt: 'editor → AI dev? explain.', section: 'about', steps: ['read(profile)', 'trim(15+ client edits)', 'splice(ai_agents)'] },
+  { id: 'shipped', prompt: 'what have you shipped?', section: 'credits', steps: ['found(aws_sbg: rathinam)', 'git(kestra: 6 merged)', 'win(best use of gemma 4)', 'open(achievements)'] },
+  { id: 'hire', prompt: 'free for the next project?', section: 'talk', steps: ['check(inbox)', 'find(contact)'] }
+];
+
+// sections on the V1 track of the timeline
+export const CHAPTERS = [
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'work', label: 'Projects' },
+  { id: 'credits', label: 'Achievements' },
+  { id: 'talk', label: 'Contact' }
+];
