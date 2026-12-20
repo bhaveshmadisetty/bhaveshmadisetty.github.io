@@ -150,7 +150,7 @@ function createSound() {
     G = {};
     // mix: everything → tone filter → bgmBus; reverb + echo returns join before the filter
     G.mix = ctx.createGain();
-    G.tone = ctx.createBiquadFilter(); G.tone.type = 'lowpass'; G.tone.frequency.value = 900; G.tone.Q.value = 0.4;
+    G.tone = ctx.createBiquadFilter(); G.tone.type = 'lowpass'; G.tone.frequency.value = 2200; G.tone.Q.value = 0.4;
     G.mix.connect(G.tone).connect(bgmBus);
     // reverb: a generated stereo impulse (2.6 s, darkening tail)
     const len = Math.round(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -280,16 +280,17 @@ function createSound() {
 
   // 0 intro · 1 build · 2 drop · 3 arp groove · 4 breakdown — after the intro: build 4, drop 8, groove 8, breakdown 4, (build 4 …)
   function section(n) {
-    if (n < 4) return [0, n];
-    if (n < 8) return [1, n - 4];
-    const c = (n - 8) % 24;
+    // a short 2-bar intro, so the groove arrives a few seconds after you switch music on
+    if (n < 2) return [0, n];
+    if (n < 6) return [1, n - 2];
+    const c = (n - 6) % 24;
     return c < 8 ? [2, c] : c < 16 ? [3, c - 8] : c < 20 ? [4, c - 16] : [1, c - 20];
   }
   function scheduleBar(t, n) {
     const [sec, k] = section(n), i = n % 8, [root, ...voicing] = PROG[i];
     const full = sec === 2 || sec === 3;
     // tone filter: the intro and builds open up bar by bar, the drop is wide open
-    const cutoff = sec === 0 ? 900 + k * 500 : sec === 1 ? 1400 + k * 1100 : sec === 4 ? 1700 : 7000;
+    const cutoff = sec === 0 ? 2200 + k * 700 : sec === 1 ? 2800 + k * 1100 : sec === 4 ? 1700 : 7000;
     G.tone.frequency.setTargetAtTime(cutoff, t, sec === 1 || sec === 0 ? bar * 0.5 : 0.08);
     // KICK — four on the floor (not in the breakdown; the last build bar drops out for tension)
     const kickOn = sec === 0 || sec === 2 || sec === 3 || (sec === 1 && k < 3);
@@ -349,13 +350,13 @@ function createSound() {
   function bgmStart() {
     if (bgmTimer) return;
     graph();
-    nextBar = now() + 0.15; barN = 0;
+    nextBar = now() + 0.05; barN = 0;
     crackle = startCrackle();
-    bgmTimer = setInterval(() => {
-      while (nextBar < now() + 0.8) { scheduleBar(nextBar, barN++); nextBar += bar; }
-    }, 150);
+    const pump = () => { while (nextBar < now() + 0.8) { scheduleBar(nextBar, barN++); nextBar += bar; } };
+    pump(); // the first bar goes out on the click itself, not on the timer's first tick
+    bgmTimer = setInterval(pump, 150);
     bgmBus.gain.cancelScheduledValues(now());
-    bgmBus.gain.setTargetAtTime(0.76, now(), 1.4); // slow fade in
+    bgmBus.gain.setTargetAtTime(0.76, now(), 0.3); // quick fade in (~1 s to full)
   }
   function bgmStop() {
     if (!bgmTimer) return;

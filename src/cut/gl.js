@@ -174,6 +174,11 @@ function target(gl, w, h) {
 export function createRenderer(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
+  // software WebGL (browser hardware acceleration off, blocklisted GPU): every full-screen pass runs on
+  // the CPU, so the page has to render at a much lower resolution to stay interactive
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpuName = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+  const soft = /swiftshader|basic render|llvmpipe|softpipe|software/i.test(gpuName);
 
   const P = {
     bg: program(gl, VERT, BG),
@@ -308,5 +313,5 @@ export function createRenderer(canvas) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  return { setSize, setSprite, frame };
+  return { setSize, setSprite, frame, soft };
 }

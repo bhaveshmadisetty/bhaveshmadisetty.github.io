@@ -27,6 +27,7 @@ const canvas = document.getElementById('stage');
 const root = document.documentElement;
 const VIEW_H = 4.142;
 const BASE = 0.825;
+let maxDpr = 2; // lowered when WebGL is software-rendered (see gl.js)
 
 async function fontsReady() {
   const want = ['400 40px Rye', 'italic 400 20px Fraunces', '400 14px "JetBrains Mono"', '500 30px Caveat'];
@@ -37,7 +38,7 @@ async function fontsReady() {
 function layout() {
   const W = innerWidth;
   const H = canvas.clientHeight || innerHeight;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const dpr = Math.min(devicePixelRatio || 1, maxDpr);
   const landscape = W / H > 1.05;
   const cx = W * 0.5;
   let cy = H * 0.5;
@@ -99,6 +100,7 @@ async function boot() {
     root.classList.add('is-ready');
     return;
   }
+  if (renderer.soft) { maxDpr = 0.5; root.classList.add('soft-gl'); }
 
   // the drawer interaction (finger → panel) is a desktop, landscape thing; touch keeps the scrolling page
   const drawerMode = desktop && layout().landscape;
