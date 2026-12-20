@@ -442,6 +442,16 @@ async function boot() {
     gsap.to(hand, { out: 0, duration: 0.9 * d, delay: delay * d, ease: 'elastic.out(1.0,0.5)', overwrite: true });
   }
   signBtn.addEventListener('click', closeDrawer);
+  // the name card is a link to '/': on this page a click would reload and reset the whole take, so it
+  // closes the card instead (or just stays put); ctrl/cmd/middle-click still open a new tab
+  const markEl = document.querySelector('.mark');
+  markEl.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (drawerOpen) closeDrawer();
+    else if (!drawerMode) scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' }); // phones: back to the top
+    else { face.react('laugh'); setTimeout(() => !drawerOpen && face.react('default'), 600); }
+  });
   // sound: off by default, remembered; the button shows a little level meter while it's on
   const snd = document.getElementById('snd');
   const sndSync = (v) => { snd.setAttribute('aria-pressed', String(v)); snd.querySelector('.snd-l').textContent = v ? 'sound on' : 'sound off'; };
@@ -709,8 +719,10 @@ async function boot() {
     } else onion.frames.length = 0;
     list.push(...faceList);
     if (sign.s > 0.001) {
-      const h = face.head;
-      const sx = h.x + h.half * 0.9, sy = h.y - h.half * 0.35, sh = h.half * 0.5;
+      // the placard hangs beside the name card (top-left), where people reach for a way back
+      const m = markEl.getBoundingClientRect();
+      const sh = Math.max(54, m.height * 1.5);
+      const sx = m.right + sh * 0.75, sy = Math.max(m.top + m.height * 0.5 + sh * 0.2, sh * 0.9 + 10);
       list.push({ id: 'sign', x: sx, y: sy, hw: sh * sign.s, hh: sh * sign.s, rot: reducedMotion ? 0 : Math.sin(tick * 1.3) * 0.05, vis: 1 });
       Object.assign(signBtn.style, { left: `${sx - sh * 0.62}px`, top: `${sy - sh * 0.9}px`, width: `${sh * 1.24}px`, height: `${sh * 1.7}px` });
     }
