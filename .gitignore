@@ -3,3 +3,10 @@ dist/
 .DS_Store
 *.local
 .vscode/
+
+# Local-only source material and tooling
+Profile.pdf
+linkedin-posts.md
+website-build-prompt.txt
+*.mp4
+.claude/
