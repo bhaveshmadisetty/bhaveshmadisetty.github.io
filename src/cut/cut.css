@@ -628,11 +628,6 @@ html.drawer-open .mark .mark-last { max-width: 0; }
 }
 .slate-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--red); }
 .slate-btn kbd { font: inherit; padding: 0 5px; border: 1.5px solid var(--ink); border-radius: 4px; }
-.slate-x {
-  position: absolute; top: 3px; right: 6px; width: 32px; height: 32px; border: 0; border-radius: 50%;
-  font: 400 22px/1 var(--mono); color: var(--cream); background: var(--ink); cursor: pointer; opacity: 0.9;
-}
-.slate-x:hover { opacity: 1; color: var(--mustard); }
 .slate-frame {
   position: fixed; z-index: 39; left: 0; top: 0; width: 22px; height: 16px; margin: -8px 0 0 -11px; pointer-events: none;
   border-radius: 2px; background: var(--mustard); border: 2px solid var(--ink);
@@ -640,10 +635,30 @@ html.drawer-open .mark .mark-last { max-width: 0; }
 }
 .slate-frame:nth-child(3n) { background: var(--red); }
 .slate-frame:nth-child(3n + 1) { background: var(--cream); }
-.blooper {
-  position: fixed; z-index: 41; top: 34vh; left: 50%; translate: -50% 0; pointer-events: none; text-align: center;
-  padding: 10px 22px 12px; border: 4px solid var(--red); border-radius: 10px; color: var(--red); background: rgba(255, 246, 226, 0.92);
-}
-.blooper b { display: block; font: 400 44px/1 var(--rye); letter-spacing: 0.04em; text-transform: uppercase; }
-.blooper span { font: 500 13px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
-@media (max-width: 600px) { .slate { top: 76px; } .slate-line { font-size: 21px; } .blooper b { font-size: 34px; } }
+.slate-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.slate-no { font: 400 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cream); opacity: 0.6;
+  background: none; border: 0; padding: 8px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.slate-no:hover { opacity: 1; }
+.slate-btn:focus-visible, .slate-no:focus-visible, .reel-skip:focus-visible { outline: 3px dashed var(--mustard); outline-offset: 3px; }
+
+/* the reel: letterbox bars, a take caption on the lower bar, a white flash on every cut */
+.reel { position: fixed; inset: 0; z-index: 30; pointer-events: none; visibility: hidden; }
+.reel-bar { position: absolute; left: 0; right: 0; height: 11vh; background: var(--ink); }
+.reel-top { top: 0; transform-origin: top; }
+.reel-bot { bottom: 0; transform-origin: bottom; }
+.reel-cap { position: absolute; left: 0; right: 0; bottom: 0; height: 11vh; display: flex; align-items: center; justify-content: center; gap: 16px;
+  color: var(--cream); font: 500 14px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.reel-cap b { font: 400 26px var(--rye); letter-spacing: 0.02em; text-transform: none; color: var(--mustard); }
+.reel-cap.reel-wrap b { font-size: 34px; }
+.reel-flash { position: absolute; inset: 0; background: var(--hi); opacity: 0; }
+.reel-skip { position: absolute; top: calc(11vh / 2 - 16px); right: var(--pad, 28px); pointer-events: auto; cursor: pointer;
+  font: 400 12px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream); opacity: 0.6;
+  background: none; border: 1.5px solid rgba(242, 227, 198, 0.4); border-radius: 99px; padding: 6px 12px; }
+.reel-skip:hover { opacity: 1; }
+
+/* the boom mic that dips into frame on take 3 (80 x 250; egg.js relies on this size) */
+.boom { position: fixed; left: 0; top: 0; z-index: 4; width: 80px; height: 250px; pointer-events: none; }
+.boom-pole { position: absolute; left: 36px; top: 0; width: 8px; height: 200px; background: #5b544c; border: 2px solid var(--ink); border-top: 0; }
+.boom-fuzz { position: absolute; left: 0; bottom: 0; width: 80px; height: 58px; border-radius: 40px / 29px; border: 3px solid var(--ink);
+  background: repeating-linear-gradient(60deg, #8a8178 0 3px, #6f665d 3px 6px); }
+@media (max-width: 600px) { .slate { top: 76px; } .slate-line { font-size: 19px; } .reel-cap { flex-direction: column; gap: 2px; } .reel-cap b { font-size: 20px; } .reel-cap.reel-wrap b { font-size: 26px; } }

@@ -1,6 +1,7 @@
-// Easter egg: one minute of actually exploring → "that's a wrap" clapperboard + a blooper reel (B).
+// Easter egg: one minute of actually exploring → a slate offers the blooper reel → one click plays a
+// short letterboxed montage (take 1 … take 4, hard cuts between) that ends on "that's a wrap".
 // Only active time counts: the tab must be visible and the visitor must have touched something in the
-// last 10 s. Fires once per session.
+// last 10 s. The offer shows once per session; B replays the reel afterwards.
 import { gsap } from 'gsap';
 
 const ACTIVE_NEEDED = 60; // seconds
@@ -8,128 +9,213 @@ const IDLE_AFTER = 10000; // ms without input before the clock stops
 const KEY = 'cut-wrap';
 
 export function initEgg({ face, sound, reducedMotion }) {
-  let fired = false;
-  try { fired = sessionStorage.getItem(KEY) === '1'; } catch {}
+  let offered = false;
+  try { offered = sessionStorage.getItem(KEY) === '1'; } catch {}
 
-  let active = 0, lastInput = performance.now(), unlocked = false;
+  let active = 0, lastInput = performance.now(), unlocked = offered, playing = false;
   const poke = () => { lastInput = performance.now(); };
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, poke, { passive: true });
 
-  if (!fired) {
+  if (!offered) {
     const clock = setInterval(() => {
       if (document.hidden || performance.now() - lastInput > IDLE_AFTER) return;
       active += 0.25;
-      if (active >= ACTIVE_NEEDED) { clearInterval(clock); wrap(); }
+      if (active >= ACTIVE_NEEDED) { clearInterval(clock); offer(); }
     }, 250);
-  } else unlocked = true; // already seen this session: the blooper reel stays unlocked
+  }
 
-  /* ---------------- the slate ---------------- */
-  function wrap() {
+  const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion ? Math.min(ms, 900) : ms));
+
+  /* ---------------- 1. the offer: a slate drops in at 01:00 ---------------- */
+  function offer() {
     try { sessionStorage.setItem(KEY, '1'); } catch {}
     unlocked = true;
-    const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches;
     const slate = document.createElement('div');
     slate.className = 'slate';
-    slate.setAttribute('role', 'status');
+    slate.setAttribute('role', 'dialog');
+    slate.setAttribute('aria-label', 'Blooper reel');
     slate.innerHTML = `
       <div class="slate-stick" aria-hidden="true"></div>
       <div class="slate-body">
-        <div class="slate-grid">
-          <span><b>prod.</b>the portfolio</span><span><b>scene</b>01</span><span><b>take</b>60s</span>
+        <div class="slate-grid"><span><b>reel</b>bloopers</span><span><b>scene</b>01</span><span><b>runtime</b>01:00</span></div>
+        <p class="slate-line">You've watched a full minute.</p>
+        <p class="slate-sub">Every good edit has outtakes. Want to see mine?</p>
+        <div class="slate-actions">
+          <button class="slate-btn" type="button">▶ Roll the bloopers</button>
+          <button class="slate-no" type="button">not now</button>
         </div>
-        <p class="slate-line">That's a wrap on minute one.</p>
-        <p class="slate-sub">You stayed for the whole take, so here's the <b>director's cut</b>:</p>
-        <button class="slate-btn" type="button">${touch ? 'tap for' : 'press <kbd>B</kbd> for'} the blooper reel</button>
-      </div>
-      <button class="slate-x" type="button" aria-label="Close">×</button>`;
+      </div>`;
     document.body.appendChild(slate);
     const stick = slate.querySelector('.slate-stick');
 
-    const tl = gsap.timeline();
-    if (reducedMotion) gsap.set(slate, { autoAlpha: 1, y: 0 });
+    if (reducedMotion) { gsap.set(slate, { autoAlpha: 1 }); sound.play('snap'); }
     else {
-      tl.fromTo(slate, { autoAlpha: 0, y: -260, rotation: -8 }, { autoAlpha: 1, y: 0, rotation: -2, duration: 0.55, ease: 'back.out(1.6)' })
-        .fromTo(stick, { rotation: -28 }, { rotation: 0, duration: 0.12, ease: 'power4.in' }, '+=0.35')
-        .call(() => {
-          sound.play('snap');
-          burst();
-          face.express({ mouth: 'laugh', title: "that's a wrap! 🎬" });
-          setTimeout(() => face.express({ mouth: 'default', title: ':D' }), 1600);
-        })
+      gsap.timeline()
+        .fromTo(slate, { autoAlpha: 0, y: -260, rotation: -8 }, { autoAlpha: 1, y: 0, rotation: -2, duration: 0.55, ease: 'back.out(1.6)' })
+        .fromTo(stick, { rotation: -28 }, { rotation: 0, duration: 0.12, ease: 'power4.in' }, '+=0.3')
+        .call(() => sound.play('snap'))
         .to(slate, { rotation: 0, duration: 0.3, ease: 'elastic.out(1, 0.4)' });
     }
-    if (reducedMotion) { sound.play('snap'); face.express({ mouth: 'laugh', title: "that's a wrap! 🎬" }); }
+    face.express({ mouth: 'wow', brows: 'up', title: 'psst… bloopers?' });
+    setTimeout(() => !playing && face.express({ mouth: 'default', brows: 'default', title: ':D' }), 1500);
 
+    let hovering = false;
+    slate.addEventListener('pointerenter', () => { hovering = true; });
+    slate.addEventListener('pointerleave', () => { hovering = false; });
     const close = () => {
-      clearTimeout(auto);
-      gsap.to(slate, { autoAlpha: 0, y: -40, duration: reducedMotion ? 0 : 0.35, ease: 'power2.in', onComplete: () => slate.remove() });
+      clearInterval(autoClose);
+      gsap.to(slate, { autoAlpha: 0, y: -40, duration: reducedMotion ? 0 : 0.3, ease: 'power2.in', onComplete: () => slate.remove() });
     };
-    const auto = setTimeout(close, 12000);
-    slate.querySelector('.slate-x').addEventListener('click', close);
-    slate.querySelector('.slate-btn').addEventListener('click', () => blooper());
+    // ignored offers leave on their own after ~15 s (not while the pointer is on the slate)
+    let left = 15;
+    const autoClose = setInterval(() => { if (!hovering && --left <= 0) close(); }, 1000);
+    slate.querySelector('.slate-no').addEventListener('click', close);
+    slate.querySelector('.slate-btn').addEventListener('click', () => { close(); roll(); });
+    slate.querySelector('.slate-btn').focus({ preventScroll: true });
   }
 
-  // film frames fly out of the clap
-  function burst() {
+  /* ---------------- 2. the reel ---------------- */
+  // each take: what goes wrong, and the caption for it
+  const TAKES = [
+    {
+      label: 'take 1', note: 'sneezed on camera',
+      async play() {
+        face.express({ mouth: 'wow', brows: 'up', title: 'ah… ah…' });
+        await wait(650);
+        sound.play('sneeze');
+        face.express({ mouth: 'meh', eyes: 'closed', title: 'ACHOO' });
+        shake(10);
+        await wait(700);
+        face.express({ mouth: 'laugh', eyes: 'default', title: 'sorry :D' });
+      }
+    },
+    {
+      label: 'take 2', note: 'forgot the line',
+      async play() {
+        face.express({ mouth: 'default', title: "hi, i'm…" });
+        await wait(700);
+        face.express({ mouth: 'meh', brows: 'down', title: '…uh' });
+        await wait(800);
+        face.express({ mouth: 'wow', brows: 'up', title: 'line?' });
+      }
+    },
+    {
+      label: 'take 3', note: 'the boom mic dipped into frame',
+      async play() {
+        face.express({ mouth: 'default', title: ':)' });
+        await boom();
+        sound.play('boing');
+        face.express({ mouth: 'wow', eyes: 'closed', title: 'ow!' });
+        shake(14);
+        await wait(800);
+        face.express({ mouth: 'meh', eyes: 'default', title: 'x/' });
+      }
+    },
+    {
+      label: 'take 4', note: 'nailed it',
+      async play() {
+        face.express({ mouth: 'laugh', brows: 'up', eyes: 'default', title: 'nailed it :D' });
+        sound.play('done');
+        await wait(1100);
+      }
+    }
+  ];
+
+  async function roll() {
+    if (playing) return;
+    playing = true;
+    const film = document.createElement('div');
+    film.className = 'reel';
+    film.setAttribute('aria-live', 'polite');
+    film.innerHTML = `<i class="reel-bar reel-top"></i><i class="reel-bar reel-bot"></i>
+      <div class="reel-cap"><b></b><span></span></div><i class="reel-flash"></i>
+      <button class="reel-skip" type="button">skip ✕</button>`;
+    document.body.appendChild(film);
+    const cap = film.querySelector('.reel-cap'), capB = cap.querySelector('b'), capS = cap.querySelector('span');
+    const flash = film.querySelector('.reel-flash');
+    let skipped = false;
+    film.querySelector('.reel-skip').addEventListener('click', () => { skipped = true; });
+    const onKey = (e) => { if (e.key === 'Escape') skipped = true; };
+    addEventListener('keydown', onKey);
+
+    gsap.set(film, { autoAlpha: 1 });
+    if (!reducedMotion) gsap.from(film.querySelectorAll('.reel-bar'), { scaleY: 0, duration: 0.45, ease: 'power3.out' });
+    await wait(450);
+
+    for (const take of TAKES) {
+      if (skipped) break;
+      cut(flash);
+      capB.textContent = take.label;
+      capS.textContent = take.note;
+      gsap.fromTo(cap, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: reducedMotion ? 0 : 0.25 });
+      await take.play();
+      await wait(650);
+    }
+
+    // the wrap
+    cut(flash);
+    capB.textContent = "that's a wrap";
+    capS.textContent = unlockedHint();
+    cap.classList.add('reel-wrap');
+    face.express({ mouth: 'laugh', brows: 'up', eyes: 'default', title: "that's a wrap! 🎬" });
+    sound.play('snap');
+    burst(innerWidth / 2, innerHeight - 120);
+    await wait(skipped ? 900 : 2200);
+
+    removeEventListener('keydown', onKey);
+    gsap.to(film, {
+      autoAlpha: 0, duration: reducedMotion ? 0 : 0.4,
+      onComplete: () => { film.remove(); playing = false; face.express({ mouth: 'default', brows: 'default', eyes: 'default', title: ':D' }); }
+    });
+  }
+  const unlockedHint = () => (matchMedia('(hover: hover) and (pointer: fine)').matches ? 'press B to watch it again' : 'thanks for watching');
+
+  /* ---------------- bits ---------------- */
+  function cut(flash) {
+    sound.play('cut');
     if (reducedMotion) return;
-    const r = document.querySelector('.slate')?.getBoundingClientRect();
-    if (!r) return;
-    const cx = r.left + r.width / 2, cy = r.top + 30;
+    gsap.fromTo(flash, { opacity: 0.85 }, { opacity: 0, duration: 0.25, ease: 'power2.out' });
+  }
+  function shake(px) {
+    if (reducedMotion) return;
+    gsap.fromTo('#stage', { x: -px }, { x: 0, duration: 0.45, ease: 'elastic.out(1, 0.3)' });
+  }
+  // a boom mic swings down from the top of the frame and bonks him on the head
+  function boom() {
+    const h = face.head;
+    const mic = document.createElement('div');
+    mic.className = 'boom';
+    mic.innerHTML = '<i class="boom-pole"></i><i class="boom-fuzz"></i>';
+    document.body.appendChild(mic);
+    const topOfHead = h.y - h.half * 0.9; // the drawn hair line (the head sprite's box is taller than the hair)
+    // .boom is 80 × 250: the fuzz's bottom edge sits 250 px below the element's top
+    gsap.set(mic, { x: h.x - 40, y: -300 });
+    return new Promise((resolve) => {
+      gsap.timeline({ onComplete: () => { gsap.to(mic, { y: -300, duration: reducedMotion ? 0 : 0.5, delay: 0.5, ease: 'power2.in', onComplete: () => mic.remove() }); } })
+        .to(mic, { y: topOfHead - 300, duration: reducedMotion ? 0 : 0.7, ease: 'power1.inOut' })
+        .to(mic, { y: topOfHead - 222, duration: reducedMotion ? 0 : 0.14, ease: 'power3.in', onComplete: resolve })
+        .to(mic, { y: topOfHead - 330, duration: reducedMotion ? 0 : 0.35, delay: reducedMotion ? 0 : 0.18, ease: 'back.out(2)' });
+    });
+  }
+  // film frames fly out of the clap
+  function burst(cx, cy) {
+    if (reducedMotion) return;
     for (let i = 0; i < 22; i++) {
       const f = document.createElement('i');
       f.className = 'slate-frame';
       document.body.appendChild(f);
-      const a = Math.random() * Math.PI * 2, d = 160 + Math.random() * 280;
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, d = 180 + Math.random() * 300;
       gsap.fromTo(f, { x: cx, y: cy, rotation: 0, scale: 0.6 }, {
-        x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * 0.7 + 140, rotation: (Math.random() - 0.5) * 540, scale: 1,
-        duration: 0.9 + Math.random() * 0.5, ease: 'power2.out', onComplete: () => f.remove()
+        x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, rotation: (Math.random() - 0.5) * 540, scale: 1,
+        duration: 1 + Math.random() * 0.5, ease: 'power2.out', onComplete: () => f.remove()
       });
-      gsap.to(f, { autoAlpha: 0, duration: 0.4, delay: 0.8 + Math.random() * 0.4 });
+      gsap.to(f, { autoAlpha: 0, duration: 0.4, delay: 0.9 + Math.random() * 0.4 });
     }
   }
 
-  /* ---------------- the blooper reel ---------------- */
-  const BLOOPERS = [
-    () => { // sneezes mid-take
-      sound.play('sneeze');
-      face.express({ mouth: 'meh', eyes: 'closed', title: '(>_<)' });
-      setTimeout(() => face.express({ mouth: 'laugh', eyes: 'default', title: 'achoo :D' }), 280);
-      return 'take 2: sneezed on camera';
-    },
-    () => { // forgets the line
-      face.express({ mouth: 'meh', brows: 'down', title: '…line?' });
-      setTimeout(() => face.express({ mouth: 'wow', brows: 'up', title: 'oh right!' }), 900);
-      return 'take 3: forgot the line';
-    },
-    () => { // walks into the boom mic
-      sound.play('boing');
-      face.express({ mouth: 'wow', eyes: 'closed', title: 'ow :o' });
-      setTimeout(() => face.express({ mouth: 'laugh', eyes: 'default', title: ':D' }), 700);
-      return 'take 4: hit the boom mic';
-    }
-  ];
-  let reel = 0, busy = false;
-  function blooper() {
-    if (!unlocked || busy) return;
-    busy = true;
-    const label = BLOOPERS[reel++ % BLOOPERS.length]();
-    const stamp = document.createElement('div');
-    stamp.className = 'blooper';
-    stamp.innerHTML = `<b>blooper</b><span>${label}</span>`;
-    document.body.appendChild(stamp);
-    if (!reducedMotion) {
-      gsap.fromTo(stamp, { scale: 2.2, rotation: -14, autoAlpha: 0 }, { scale: 1, rotation: -6, autoAlpha: 1, duration: 0.28, ease: 'power4.in' });
-      gsap.fromTo('#stage', { x: -6 }, { x: 0, duration: 0.4, ease: 'elastic.out(1, 0.3)' });
-    }
-    setTimeout(() => {
-      gsap.to(stamp, { autoAlpha: 0, duration: reducedMotion ? 0 : 0.3, onComplete: () => stamp.remove() });
-      face.express({ mouth: 'default', brows: 'default', eyes: 'default', title: ':D' });
-      busy = false;
-    }, 1700);
-  }
   addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() !== 'b' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (/input|textarea|select/i.test(document.activeElement?.tagName)) return;
-    blooper();
+    if (unlocked) roll();
   });
 }
