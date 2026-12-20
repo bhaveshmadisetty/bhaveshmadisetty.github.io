@@ -171,14 +171,26 @@ function target(gl, w, h) {
   return { tex, fb, w, h };
 }
 
+/**
+ * Quality tier from the GPU the browser reports:
+ *  low  — software WebGL (hardware acceleration off, blocklisted driver, VMs). Every frame is drawn
+ *         and then copied to the screen on the CPU, ~25 ms each whatever the size, so render rarely.
+ *  high — discrete GPUs and Apple silicon: full resolution.
+ *  mid  — everything else (Intel / AMD integrated, phone GPUs, unknown): capped resolution.
+ * main.js also steps down a tier at runtime if the device still can't keep up.
+ */
+export function gpuTier(name) {
+  if (/swiftshader|basic render|llvmpipe|softpipe|software|microsoft basic/i.test(name)) return 'low';
+  if (/nvidia|geforce|quadro|rtx|gtx|radeon (rx|pro)|\brx ?\d{3,4}|arc\(tm\)|intel.*\barc\b|apple m\d/i.test(name)) return 'high';
+  return 'mid';
+}
+
 export function createRenderer(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
-  // software WebGL (browser hardware acceleration off, blocklisted GPU): every full-screen pass runs on
-  // the CPU, so the page has to render at a much lower resolution to stay interactive
   const dbg = gl.getExtension('WEBGL_debug_renderer_info');
   const gpuName = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-  const soft = /swiftshader|basic render|llvmpipe|softpipe|software/i.test(gpuName);
+  const tier = gpuTier(gpuName);
 
   const P = {
     bg: program(gl, VERT, BG),
@@ -313,5 +325,5 @@ export function createRenderer(canvas) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  return { setSize, setSprite, frame, soft };
+  return { setSize, setSprite, frame, tier, gpuName };
 }
