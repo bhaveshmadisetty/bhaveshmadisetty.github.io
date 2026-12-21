@@ -172,17 +172,11 @@ function target(gl, w, h) {
 }
 
 /**
- * Quality tier from the GPU the browser reports:
- *  low  — software WebGL (hardware acceleration off, blocklisted driver, VMs). Every frame is drawn
- *         and then copied to the screen on the CPU, ~25 ms each whatever the size, so render rarely.
- *  high — discrete GPUs and Apple silicon: full resolution.
- *  mid  — everything else (Intel / AMD integrated, phone GPUs, unknown): capped resolution.
- * main.js also steps down a tier at runtime if the device still can't keep up.
+ * 'soft' = software WebGL (hardware acceleration off, blocklisted driver, VMs): every frame is drawn and
+ * copied to the screen on the CPU. Anything else is a real GPU; main.js adapts to how fast it really is.
  */
 export function gpuTier(name) {
-  if (/swiftshader|basic render|llvmpipe|softpipe|software|microsoft basic/i.test(name)) return 'low';
-  if (/nvidia|geforce|quadro|rtx|gtx|radeon (rx|pro)|\brx ?\d{3,4}|arc\(tm\)|intel.*\barc\b|apple m\d/i.test(name)) return 'high';
-  return 'mid';
+  return /swiftshader|basic render|llvmpipe|softpipe|software/i.test(name) ? 'soft' : 'gpu';
 }
 
 export function createRenderer(canvas) {

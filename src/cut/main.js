@@ -28,20 +28,20 @@ const canvas = document.getElementById('stage');
 const root = document.documentElement;
 const VIEW_H = 4.142;
 const BASE = 0.825;
-// quality tiers (gl.js picks one from the GPU name; the loop steps down if frames stay slow)
+// quality: 'gpu' always starts at the screen's full sharpness; 'soft' is software WebGL (no GPU at all)
 //  dpr: render-resolution cap · idleSkip: only draw when something on screen changed · fps: frame cap
 const TIERS = {
-  high: { dpr: 2, idleSkip: false, fps: 0 },
-  mid: { dpr: 1.5, idleSkip: false, fps: 0 },
-  low: { dpr: 0.5, idleSkip: true, fps: 30 }
+  gpu: { dpr: 2, idleSkip: false, fps: 0 },
+  soft: { dpr: 0.75, idleSkip: true, fps: 30 }
 };
-const TIER_ORDER = ['high', 'mid', 'low'];
-let tierName = 'high', tier = TIERS.high;
-let maxDpr = 2;
-function setTier(name) {
-  tierName = name; tier = TIERS[name]; maxDpr = tier.dpr;
-  root.dataset.gpu = name;
-}
+// a GPU that truly can't keep up drops through these, but never below 1 canvas pixel per CSS pixel
+const SCALES = [1, 0.75, 0.5];
+let tier = TIERS.gpu, scaleAt = 0;
+const dprAt = (i) => {
+  const native = Math.min(devicePixelRatio || 1, tier.dpr);
+  return tier === TIERS.soft ? native : Math.max(Math.min(1, native), native * SCALES[i]);
+};
+function setTier(name) { tier = TIERS[name]; scaleAt = 0; root.dataset.gpu = name; }
 
 async function fontsReady() {
   const want = ['400 40px Rye', 'italic 400 20px Fraunces', '400 14px "JetBrains Mono"', '500 30px Caveat'];
@@ -52,7 +52,7 @@ async function fontsReady() {
 function layout() {
   const W = innerWidth;
   const H = canvas.clientHeight || innerHeight;
-  const dpr = Math.min(devicePixelRatio || 1, maxDpr);
+  const dpr = dprAt(scaleAt);
   const landscape = W / H > 1.05;
   const cx = W * 0.5;
   let cy = H * 0.5;
@@ -125,11 +125,9 @@ async function boot() {
     return;
   }
   {
-    // ?gpu=high|mid|low forces a tier (for testing); phones never start above mid
+    // ?gpu=gpu|soft forces a tier (for testing)
     const forced = new URLSearchParams(location.search).get('gpu');
-    let t = TIERS[forced] ? forced : renderer.tier;
-    if (!TIERS[forced] && !desktop && t === 'high') t = 'mid';
-    setTier(t);
+    setTier(TIERS[forced] ? forced : renderer.tier);
   }
 
   // the drawer interaction (finger → panel) is a desktop, landscape thing; touch keeps the scrolling page
@@ -621,8 +619,13 @@ async function boot() {
   const onion = { frames: [], tick: -1, fade: 0 };
   const dropRing = document.getElementById('drop-ring');
   let last = performance.now(), frames = 0, tick = 0, time = 0, hold = 0;
-  // adaptive quality: frame-time average, how long it has stayed slow, and when the tier last changed
-  let ema = 0, slowFor = 0, tierSince = performance.now();
+  // adaptive quality: average frame time, how long it has been slow / smooth, and failed climbs back up
+  let ema = 0, slowFor = 0, smoothFor = 0, settleUntil = performance.now() + 3000, climbs = 0;
+  function setScale(i, now) {
+    scaleAt = i;
+    paint(); brief && brief.layout(L);
+    ema = slowFor = smoothFor = 0; settleUntil = now + 2000;
+  }
   // low tier: skip drawing when nothing changed (the reveal trail keeps fading for ~1.2 s after a change)
   let lastSig = '', activeUntil = 0, lastTick = -1;
   function loop(now) {
@@ -631,19 +634,18 @@ async function boot() {
     const rawDt = now - last;
     const dt = Math.min(50, rawDt);
     last = now;
-    if (!heroOnScreen || document.hidden) { slowFor = 0; return; }
-    // step down a tier if frames stay under ~40 fps for 2 s (ignoring the first 2 s after load or a change)
-    if (!tier.fps && now - tierSince > 2000) {
+    if (!heroOnScreen || document.hidden) return;
+    if (rawDt > 250) {
+      // a gap, not a slow frame: the tab was in the background, the laptop slept, a dialog was open…
+      ema = slowFor = smoothFor = 0; settleUntil = now + 2000;
+    } else if (!tier.fps && now > settleUntil) {
+      // 30 fps (battery saver) is fine; only a sustained < 22 fps costs sharpness
       ema = ema ? ema + (rawDt - ema) * 0.1 : rawDt;
-      slowFor = ema > 25 ? slowFor + rawDt : 0;
-      if (slowFor > 2000) {
-        const next = TIER_ORDER[TIER_ORDER.indexOf(tierName) + 1];
-        if (next) {
-          console.info(`[cut] frames slow (${ema.toFixed(0)} ms) on "${tierName}" tier — stepping down to "${next}"`);
-          setTier(next); paint(); brief && brief.layout(L);
-          tierSince = now; ema = 0; slowFor = 0;
-        }
-      }
+      slowFor = ema > 45 ? slowFor + rawDt : 0;
+      smoothFor = ema < 24 ? smoothFor + rawDt : 0;
+      if (slowFor > 3000 && scaleAt < SCALES.length - 1 && dprAt(scaleAt + 1) < dprAt(scaleAt)) setScale(scaleAt + 1, now);
+      // smooth again: climb back towards full sharpness (each retry waits twice as long)
+      else if (scaleAt > 0 && smoothFor > 10000 * 2 ** climbs) { climbs++; setScale(scaleAt - 1, now); }
     }
     time += dt / 1000;
     frames++;
