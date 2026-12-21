@@ -1,26 +1,28 @@
 // Easter egg: one minute of actually exploring → a slate offers the blooper reel → one click plays a
 // short letterboxed montage (take 1 … take 4, hard cuts between) that ends on "that's a wrap".
 // Only active time counts: the tab must be visible and the visitor must have touched something in the
-// last 10 s. The offer shows once per session; B replays the reel afterwards.
+// last 10 s. The offer shows by itself once per session; typing "blooper" anywhere brings
+// it up at any time.
 import { gsap } from 'gsap';
 
 const ACTIVE_NEEDED = 60; // seconds
 const IDLE_AFTER = 10000; // ms without input before the clock stops
-const KEY = 'cut-wrap';
+const KEY = 'cut-reel';
+const WORD = 'blooper';
 
 export function initEgg({ face, sound, reducedMotion }) {
   let offered = false;
   try { offered = sessionStorage.getItem(KEY) === '1'; } catch {}
 
-  let active = 0, lastInput = performance.now(), unlocked = offered, playing = false;
+  let active = 0, lastInput = performance.now(), playing = false, clock = 0;
   const poke = () => { lastInput = performance.now(); };
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, poke, { passive: true });
 
   if (!offered) {
-    const clock = setInterval(() => {
+    clock = setInterval(() => {
       if (document.hidden || performance.now() - lastInput > IDLE_AFTER) return;
       active += 0.25;
-      if (active >= ACTIVE_NEEDED) { clearInterval(clock); offer(); }
+      if (active >= ACTIVE_NEEDED) offer();
     }, 250);
   }
 
@@ -28,8 +30,9 @@ export function initEgg({ face, sound, reducedMotion }) {
 
   /* ---------------- 1. the offer: a slate drops in at 01:00 ---------------- */
   function offer() {
+    clearInterval(clock);
+    if (playing || document.querySelector('.slate')) return;
     try { sessionStorage.setItem(KEY, '1'); } catch {}
-    unlocked = true;
     const slate = document.createElement('div');
     slate.className = 'slate';
     slate.setAttribute('role', 'dialog');
@@ -124,6 +127,8 @@ export function initEgg({ face, sound, reducedMotion }) {
   async function roll() {
     if (playing) return;
     playing = true;
+    // an open content card would cover him: close it and let him walk back to centre first
+    if (document.documentElement.classList.contains('drawer-open')) { document.getElementById('sign-hit').click(); await wait(900); }
     const film = document.createElement('div');
     film.className = 'reel';
     film.setAttribute('aria-live', 'polite');
@@ -155,7 +160,7 @@ export function initEgg({ face, sound, reducedMotion }) {
     // the wrap
     cut(flash);
     capB.textContent = "that's a wrap";
-    capS.textContent = unlockedHint();
+    capS.textContent = replayHint();
     cap.classList.add('reel-wrap');
     face.express({ mouth: 'laugh', brows: 'up', eyes: 'default', title: "that's a wrap! 🎬" });
     sound.play('snap');
@@ -168,7 +173,7 @@ export function initEgg({ face, sound, reducedMotion }) {
       onComplete: () => { film.remove(); playing = false; face.express({ mouth: 'default', brows: 'default', eyes: 'default', title: ':D' }); }
     });
   }
-  const unlockedHint = () => (matchMedia('(hover: hover) and (pointer: fine)').matches ? 'press B to watch it again' : 'thanks for watching');
+  const replayHint = () => (matchMedia('(hover: hover) and (pointer: fine)').matches ? 'type “blooper” to watch it again' : 'thanks for watching');
 
   /* ---------------- bits ---------------- */
   function cut(flash) {
@@ -213,9 +218,18 @@ export function initEgg({ face, sound, reducedMotion }) {
     }
   }
 
+  // typed anywhere: b-l-o-o-p-e-r. Capture phase, so once the word is under way its letters don't also
+  // fire the page's own shortcuts (L scrubs the timeline)
+  let typed = '', typedAt = 0;
   addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() !== 'b' || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (/input|textarea|select/i.test(document.activeElement?.tagName)) return;
-    if (unlocked) roll();
-  });
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
+    const el = document.activeElement;
+    if (el && (/textarea|select/i.test(el.tagName) || (el.tagName === 'INPUT' && el.type !== 'range'))) return;
+    const now = performance.now(), k = e.key.toLowerCase();
+    if (now - typedAt > 2000) typed = '';
+    typedAt = now;
+    typed = WORD.startsWith(typed + k) ? typed + k : k === WORD[0] ? k : '';
+    if (typed.length > 1) e.stopImmediatePropagation();
+    if (typed === WORD) { typed = ''; offer(); }
+  }, true);
 }
