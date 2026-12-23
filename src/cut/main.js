@@ -577,6 +577,27 @@ async function boot() {
   addEventListener('pointercancel', release);
 
   /* ----- toggle / shuttle ----- */
+  // the FINAL CUT cue: a scribbled note + arrow into the switch, until the visitor has flipped it once
+  const cue = document.getElementById('cut-cue'), toggleEl = document.getElementById('toggle');
+  let flipped = false;
+  try { flipped = localStorage.getItem('cut-flipped') === '1'; } catch {}
+  const placeCue = () => {
+    const r = toggleEl.getBoundingClientRect();
+    if (r.width) cue.style.setProperty('--cue-r', `${Math.round(innerWidth - r.left + 34)}px`);
+  };
+  const retireCue = () => {
+    if (flipped) return;
+    flipped = true;
+    try { localStorage.setItem('cut-flipped', '1'); } catch {}
+    root.classList.remove('cue-on', 'cue-drawn');
+  };
+  if (!flipped && drawerMode) {
+    placeCue();
+    addEventListener('resize', placeCue);
+    root.classList.add('cue-on');
+    setTimeout(() => { if (!flipped) { placeCue(); root.classList.add('cue-drawn'); } }, 3500);
+  }
+  cue.addEventListener('click', () => toggleEl.click());
   let speed = 1;
   const wipe = { v: 0, at: [0.5, 0.5] };
   initHud({
@@ -585,6 +606,7 @@ async function boot() {
     // on desktop J / K / L scrub the timeline's chapters instead of the boil speed
     onScrub: brief ? (k) => { const r = brief.scrub(k, drawerOpen); if (r === 'close') closeDrawer(); return true; } : null,
     onCut: (v, at) => {
+      retireCue();
       wipe.at = at || [0.5, 0.5];
       sound.play('cut', v);
       // 1.3 s: the tabs sweep in, then their gaps fill and the screen settles seamless (see the seal in gl.js)
