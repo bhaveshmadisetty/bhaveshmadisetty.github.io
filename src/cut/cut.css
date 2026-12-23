@@ -662,3 +662,31 @@ html.drawer-open .mark .mark-last { max-width: 0; }
 .boom-fuzz { position: absolute; left: 0; bottom: 0; width: 80px; height: 58px; border-radius: 40px / 29px; border: 3px solid var(--ink);
   background: repeating-linear-gradient(60deg, #8a8178 0 3px, #6f665d 3px 6px); }
 @media (max-width: 600px) { .slate { top: 76px; } .slate-line { font-size: 19px; } .reel-cap { flex-direction: column; gap: 2px; } .reel-cap b { font-size: 20px; } .reel-cap.reel-wrap b { font-size: 26px; } }
+
+/* ============ FINAL CUT cue: a scribbled note + arrow into the RAW / FINAL CUT switch (desktop) ============ */
+.cut-cue {
+  position: absolute; z-index: 3; bottom: 122px; right: var(--cue-r, 230px); display: none;
+  pointer-events: auto; cursor: pointer; color: var(--red); user-select: none;
+}
+html.drawer-mode.cue-on .cut-cue { display: block; }
+html.drawer-open .cut-cue { opacity: 0; pointer-events: none; }
+.cut-cue-t {
+  display: block; font: 700 27px/1 'Caveat', cursive; white-space: nowrap; transform: rotate(-5deg);
+  opacity: 0; transition: opacity 0.4s steps(4) 0.2s;
+}
+.cut-cue-a { position: absolute; right: -86px; top: 10px; width: 112px; height: 84px; overflow: visible; }
+.cut-cue-a path { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; filter: url(#pencil); }
+.cc-line { stroke-dasharray: 150; stroke-dashoffset: 150; transition: stroke-dashoffset 0.7s cubic-bezier(.6, 0, .3, 1) 0.6s; }
+.cc-head { stroke-dasharray: 34; stroke-dashoffset: 34; transition: stroke-dashoffset 0.2s ease-out 1.3s; }
+html.cue-drawn .cut-cue-t { opacity: 1; }
+html.cue-drawn .cc-line, html.cue-drawn .cc-head { stroke-dashoffset: 0; }
+html.cue-drawn .cut-cue { animation: cue-bob 1.8s steps(4) 2s infinite; }
+html.cue-drawn .cut-cue:hover { color: var(--maroon); }
+@keyframes cue-bob { 50% { transform: translate(3px, 3px); } }
+/* the switch itself pulses while the cue is up */
+html.drawer-mode.cue-drawn .toggle { animation: cue-ring 1.6s ease-out 1.6s infinite; }
+@keyframes cue-ring { 0% { box-shadow: 0 0 0 0 rgba(176, 32, 42, 0.55); } 100% { box-shadow: 0 0 0 14px rgba(176, 32, 42, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .cc-line, .cc-head, .cut-cue-t { transition: none; }
+  html.cue-drawn .cut-cue, html.drawer-mode.cue-drawn .toggle { animation: none; }
+}
