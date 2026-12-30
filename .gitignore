@@ -10,3 +10,7 @@ linkedin-posts.md
 website-build-prompt.txt
 *.mp4
 .claude/
+
+# resume variant with phone number
+resume/private.json
+resume/out/

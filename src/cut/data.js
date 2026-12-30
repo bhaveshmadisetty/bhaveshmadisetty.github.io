@@ -19,7 +19,8 @@ export const PROFILE = {
   location: 'Greater Chennai Area, India',
   linkedin: 'https://www.linkedin.com/in/bhaveshmadisetty/',
   github: 'https://github.com/bhaveshmadisetty',
-  email: 'bhaveshleader@gmail.com'
+  email: 'bhaveshleader@gmail.com',
+  resume: '/Bhavesh_Madisetty_Resume.pdf' // built from resume/data.mjs
 };
 
 // { role, org, period, blurb }
@@ -45,8 +46,8 @@ export const EXPERIENCE = [
   {
     org: 'Kestra',
     role: 'Open Source Contributor',
-    period: 'Oct — Nov 2026',
-    blurb: '6 merged plugin PRs: Defender XDR tasks for Microsoft 365, Confluence pagination, Power BI token refresh, Telegram file attachments, Sentry reporting and Grok examples.'
+    period: 'Oct 2026 — now',
+    blurb: '7 merged plugin PRs: Bedrock and watsonx timeouts, Defender XDR tasks for Microsoft 365, Confluence pagination, Power BI token refresh, Telegram file attachments, Sentry reporting and Grok examples.'
   },
   {
     org: 'SafeStorage',
@@ -89,9 +90,10 @@ export const PROJECTS = [
   },
   {
     title: 'Kestra plugins',
-    note: '6 merged open-source PRs',
+    note: '7 merged open-source PRs',
     links: [{ label: 'GitHub', href: 'https://github.com/bhaveshmadisetty' }],
     shots: [
+      { icon: 'bolt', head: 'AI', text: 'Bedrock and watsonx calls now stop at the task’s timeout.', href: 'https://github.com/kestra-io/plugin-ai/pull/664' },
       { icon: 'shield', head: 'Microsoft 365', text: 'Defender XDR tasks: alerts, incidents, threat hunting.', href: 'https://github.com/kestra-io/plugin-microsoft365/pull/130' },
       { icon: 'pages', head: 'Confluence', text: 'Cursor pagination fixed — List now gets every page.', href: 'https://github.com/kestra-io/plugin-confluence/pull/76' },
       { icon: 'key', head: 'Power BI', text: 'A fresh access token for every dataset refresh.', href: 'https://github.com/kestra-io/plugin-powerbi/pull/104' },
@@ -260,7 +262,7 @@ export const SKILLS = [
 export const BRIEFS = [
   { id: 'work', prompt: 'roll the showreel.', section: 'work', steps: ['find(projects)', 'open(arbiter)', 'open(clauseforge)', 'open(kestra)'] },
   { id: 'why', prompt: 'editor → AI dev? explain.', section: 'about', steps: ['read(profile)', 'trim(15+ client edits)', 'splice(ai_agents)'] },
-  { id: 'shipped', prompt: 'what have you shipped?', section: 'credits', steps: ['found(aws_sbg: rathinam)', 'git(kestra: 6 merged)', 'win(best use of gemma 4)', 'open(achievements)'] },
+  { id: 'shipped', prompt: 'what have you shipped?', section: 'credits', steps: ['found(aws_sbg: rathinam)', 'git(kestra: 7 merged)', 'win(best use of gemma 4)', 'open(achievements)'] },
   { id: 'hire', prompt: 'free for the next project?', section: 'talk', steps: ['check(inbox)', 'find(contact)'] }
 ];
 

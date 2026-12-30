@@ -601,6 +601,7 @@ html.drawer-open .mark .mark-last { max-width: 0; }
   .nav { gap: 5px; }
   .nav a:not(.pill) { font-size: 11px; letter-spacing: .04em; padding: 9px 9px; }
   .nav .pill { font-size: 11px; letter-spacing: .04em; padding: 9px 12px; }
+  .nav a.nav-cv:not(.pill) { display: none; } /* no room; the Contact section has it */
   .hint { bottom: 80px; }
 }
 

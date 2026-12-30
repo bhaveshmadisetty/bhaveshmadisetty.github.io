@@ -169,6 +169,12 @@ export function renderContent() {
     Object.assign(a, { href: PROFILE.linkedin, target: '_blank', rel: 'noopener' });
     links.append(a);
   }
+  if (PROFILE.resume) {
+    const a = el('a', 'pill pill-ghost pill-big', 'Resume ↓');
+    Object.assign(a, { href: PROFILE.resume, download: '' });
+    a.setAttribute('aria-label', 'Download resume (PDF)');
+    links.append(a);
+  }
   if (PROFILE.github) {
     const a = el('a', 'pill pill-ghost pill-big', 'GitHub ↗');
     Object.assign(a, { href: PROFILE.github, target: '_blank', rel: 'noopener' });
