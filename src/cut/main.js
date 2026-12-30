@@ -78,16 +78,19 @@ function layout() {
 function scribbleSpecs(L) {
   const first = PROFILE.first || PROFILE.name.split(' ')[0];
   const hh = L.hh;
+  // what the face says in RAW → in FINAL CUT, the same on every screen
+  const title = { id: 'title', text: `hi, i'm ${first}`, cutText: '(ig) creative dev' };
+  const role = { id: 'role', text: `— ${PROFILE.tagline}`, cutText: '— who still edits video' };
   if (L.landscape) {
     return [
-      { id: 'title', text: `hi, i'm ${first}`, cutText: `(ig) creative dev`, font: hh * 0.34, x: L.cx - hh * 2.05, y: L.cy - hh * 1.05 },
-      { id: 'role', text: `— ${PROFILE.tagline}`, cutText: '— who still edits video', font: hh * 0.22, x: L.cx - hh * 1.95, y: L.cy - hh * 0.62 },
+      { ...title, font: hh * 0.34, x: L.cx - hh * 2.05, y: L.cy - hh * 1.05 },
+      { ...role, font: hh * 0.22, x: L.cx - hh * 1.95, y: L.cy - hh * 0.62 },
       { id: 'me', text: "that's me", cutText: 'still me', arrow: 'left', font: hh * 0.24, x: L.cx + hh * 1.75, y: L.cy - hh * 0.55 }
     ];
   }
   return [
-    { id: 'title', text: `hi, i'm ${first}`, font: Math.min(hh * 0.4, L.W * 0.095), x: L.cx, y: L.cy - hh * 1.59 },
-    { id: 'role', text: `— ${PROFILE.tagline}`, font: hh * 0.24, x: L.cx, y: L.cy - hh * 1.26 },
+    { ...title, font: Math.min(hh * 0.4, L.W * 0.095), x: L.cx, y: L.cy - hh * 1.59 },
+    { ...role, font: hh * 0.24, x: L.cx, y: L.cy - hh * 1.26 },
     { id: 'me', text: "(that's me)", cutText: '(still me)', font: hh * 0.24, x: L.cx, y: L.cy + hh * 1.31 }
   ];
 }
