@@ -52,7 +52,7 @@
 </head>
 <body>
   <div class="leader" id="leader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4">
-    <p class="lg-tip">click to slate a take</p>
+    <p class="lg-tip">tap to slate a take</p>
     <div class="lg-frame" id="lg-frame">
       <div class="lg-dial"><div class="lg-sweep" id="lg-sweep"></div><span class="lg-num" id="lg-num">3</span></div>
       <div class="lg-flash" id="lg-flash"></div>
@@ -161,6 +161,7 @@
       <span class="cut-cue-t">flip to the final cut!</span>
       <svg class="cut-cue-a" viewBox="0 0 120 90"><path class="cc-line" d="M8 10 C 46 4, 86 18, 96 48 C 100 60, 99 70, 97 80"/><path class="cc-head" d="M86 70 L97 82 L106 67"/></svg>
     </div>
+    <a class="hero-cv" href="/Bhavesh_Madisetty_Resume.pdf" download aria-label="Download CV (resume)">CV&nbsp;↓</a>
     <button class="toggle" id="toggle" type="button" aria-pressed="false" aria-label="Final cut">
       <span class="t-raw">Raw</span><span class="t-knob"></span><span class="t-cut">Final cut</span>
     </button>
@@ -174,6 +175,18 @@
       <output class="vol-v" id="vol-v" for="vol-r" aria-hidden="true">84</output>
     </div>
   </div>
+
+  <!-- phones and tablets: the page as a timeline strip (mobile.js) -->
+  <nav class="mnav" id="mnav" aria-label="Jump to a section">
+    <div class="mnav-rail">
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#work">Projects</a>
+      <a href="#credits">Awards</a>
+      <a href="#talk">Contact</a>
+      <a href="/Bhavesh_Madisetty_Resume.pdf" download>Resume&nbsp;↓</a>
+    </div>
+  </nav>
 
   <button class="sign-hit" id="sign-hit" type="button" aria-label="Close panel"></button>
 

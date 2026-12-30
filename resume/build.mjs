@@ -71,12 +71,13 @@ h2{font-size:11.2pt;font-weight:700;border-bottom:.8px solid #111;margin:7px 0 3
 .row{display:flex;justify-content:space-between;gap:12px}
 .d{white-space:nowrap}
 ul{margin-left:17px}
+@media screen{body{width:794px;padding:34px 45px}}
 </style></head><body><h1>${esc(head.name)}</h1><p class="c">${contact.slice(0, -2).join(sep)}<br>${contact.slice(-2).join(sep)}</p>` +
     SECTIONS.map((s) => `<h2>${esc(s.title)}</h2>` + (s.items || []).map(item).join('') +
       (s.lines || []).map(([k, v]) => `<div><b>${esc(k)}:</b> ${rich(v)}</div>`).join('')).join('') + '</body></html>';
 }
 
-function print(html, out) {
+function print(html, out, preview) {
   const tmp = mkdtempSync(join(tmpdir(), 'resume-'));
   try {
     const src = join(tmp, 'r.html'), pdf = join(tmp, 'r.pdf');
@@ -88,6 +89,10 @@ function print(html, out) {
     if (pages !== 1) throw new Error(`${pages} pages; the resume must fit on one. Shorten resume/data.mjs.`);
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, buf);
+    if (preview) { // the page the website's download animation prints
+      execFileSync(findChrome(), ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run', '--hide-scrollbars', `--user-data-dir=${join(tmp, 'p')}`,
+        '--window-size=794,1260', `--screenshot=${resolve(preview)}`, pathToFileURL(src).href], { stdio: 'ignore', timeout: 90000 });
+    }
     console.log(`${out} (${Math.round(buf.length / 1024)} KB, 1 page)`);
   } finally {
     try { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* temp folder */ }
@@ -96,7 +101,7 @@ function print(html, out) {
 
 const live = await kestraCount();
 console.log(`Kestra: ${live.prs} merged PRs, ${live.plugins} plugins`);
-print(render(HEAD, live), join(root, 'public', PDF_NAME));
+print(render(HEAD, live), join(root, 'public', PDF_NAME), join(root, 'public', 'resume-preview.png'));
 if (process.argv.includes('--full')) {
   const priv = JSON.parse(readFileSync(join(here, 'private.json'), 'utf8'));
   print(render({ ...HEAD, ...priv }, live), join(here, 'out', PDF_NAME));

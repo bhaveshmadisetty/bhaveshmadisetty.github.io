@@ -65,7 +65,7 @@ export function renderContent() {
       el('span', 'row-n', String(i + 1).padStart(2, '0')),
       el('span', 'row-brand', x.org),
       el('span', 'row-rule'),
-      (() => { const s = el('span', 'row-meta', `${x.role} · `); s.append(el('span', 'nowrap', x.period)); return s; })()
+      (() => { const s = el('span', 'row-meta', x.role); s.append(el('span', 'sep', ' · ')); s.append(el('span', 'nowrap', x.period)); return s; })()
     );
     li.append(hit);
     if (x.blurb) li.append(el('p', 'row-blurb', x.blurb));

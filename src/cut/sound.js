@@ -98,6 +98,9 @@ function createSound() {
     chip(i = 0) { const f = [659, 784, 880, 1047, 1175][i % 5]; tone({ f0: f, dur: 0.09, peak: 0.07, type: 'triangle' }); tone({ t: now() + 0.03, f0: f * 2, dur: 0.05, peak: 0.02 }); },
     // a clip landing on the timeline: tape-machine tick
     clip() { noise({ dur: 0.035, type: 'highpass', f0: 3000, q: 0.6, peak: 0.12 }); tone({ f0: 180, f1: 120, dur: 0.06, peak: 0.07 }); },
+    // the resume press: one dry stroke per printed line, and the page ripping off
+    press(i = 0) { noise({ dur: 0.045, f0: i % 2 ? 1500 : 1150, f1: 800, q: 1.4, peak: 0.08 }); tone({ f0: 95, f1: 70, dur: 0.04, peak: 0.06 }); },
+    tear() { const t = now(); for (let i = 0; i < 6; i++) noise({ t: t + i * 0.032, dur: 0.05, f0: 2600 + i * 420, f1: 1800 + i * 300, q: 0.7, peak: 0.13 }); },
     done() { const t = now(); tone({ t, f0: 784, dur: 0.5, peak: 0.08, type: 'sine' }); tone({ t: t + 0.11, f0: 1175, dur: 0.7, peak: 0.07, type: 'sine' }); },
     // the card slides in / out
     open() { noise({ dur: 0.35, f0: 300, f1: 1600, q: 0.9, peak: 0.1, a: 0.05 }); },

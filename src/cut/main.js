@@ -7,6 +7,8 @@ import { buildFaceArt, scribble, doodle, DOODLE_NAMES, handOpen, impactBurst, he
 import { createBrief } from './brief.js';
 import { sound } from './sound.js';
 import { initEgg } from './egg.js';
+import { initPress } from './press.js';
+import { initMobileNav } from './mobile.js';
 import handOpenUrl from './assets/hand-open.webp';
 import handFistUrl from './assets/hand-fist.webp';
 import signUrl from './assets/close-sign.webp';
@@ -62,12 +64,12 @@ function layout() {
   const maxHalf = W * 0.36;
   if (headHalf > maxHalf) U = maxHalf / BASE;
   if (!landscape) {
-    // portrait (phones): the stack "hi, i'm…" → face → "(that's me)" is 3.07 head-halves tall, its middle
-    // 0.165 above the face centre. Fit it between the top bar and the hint + toggle at the foot of the
+    // portrait (phones): the stack "hi, i'm…" → face → "(that's me)" is 3.22 head-halves tall, its middle
+    // 0.18 above the face centre. Fit it between the top bar and the hint + toggle at the foot of the
     // *visible* screen (innerHeight: the canvas runs under the mobile URL bar), then centre it there.
     const top = 84, bottom = Math.min(H, innerHeight) - 120;
-    if (3.07 * BASE * U > bottom - top) U = Math.max(0, bottom - top) / (3.07 * BASE);
-    cy = (top + bottom) / 2 + 0.165 * BASE * U;
+    if (3.22 * BASE * U > bottom - top) U = Math.max(0, bottom - top) / (3.22 * BASE);
+    cy = (top + bottom) / 2 + 0.18 * BASE * U;
   }
   return { W, H, dpr, landscape, cx, cy, U, hh: BASE * U };
 }
@@ -84,9 +86,9 @@ function scribbleSpecs(L) {
     ];
   }
   return [
-    { id: 'title', text: `hi, i'm ${first}`, font: Math.min(hh * 0.4, L.W * 0.095), x: L.cx, y: L.cy - hh * 1.5 },
-    { id: 'role', text: `— ${PROFILE.tagline}`, font: hh * 0.24, x: L.cx, y: L.cy - hh * 1.18 },
-    { id: 'me', text: "(that's me)", cutText: '(still me)', font: hh * 0.24, x: L.cx, y: L.cy + hh * 1.25 }
+    { id: 'title', text: `hi, i'm ${first}`, font: Math.min(hh * 0.4, L.W * 0.095), x: L.cx, y: L.cy - hh * 1.59 },
+    { id: 'role', text: `— ${PROFILE.tagline}`, font: hh * 0.24, x: L.cx, y: L.cy - hh * 1.26 },
+    { id: 'me', text: "(that's me)", cutText: '(still me)', font: hh * 0.24, x: L.cx, y: L.cy + hh * 1.31 }
   ];
 }
 
@@ -112,6 +114,8 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeou
 async function boot() {
   lead(0.32, 'syncing fonts');
   renderContent();
+  let liveFace = null;
+  initPress({ sound, reducedMotion, getFace: () => liveFace });
   await fontsReady();
   lead(0.45, 'warming up the gpu');
   await nextFrame();
@@ -121,6 +125,7 @@ async function boot() {
   if (!renderer) {
     root.classList.add('no-webgl');
     root.classList.add('is-ready');
+    initMobileNav();
     leadDone();
     return;
   }
@@ -272,6 +277,8 @@ async function boot() {
 
   const face = createFace({ desktop, reducedMotion, titleBase: `${PROFILE.name} — Creative Developer` });
   face.setTitle('default');
+  liveFace = face;
+  if (!drawerMode) initMobileNav();
   initEgg({ face, sound, reducedMotion });
   let L = layout();
   let scribbles = [];
