@@ -14,3 +14,6 @@ website-build-prompt.txt
 # resume variant with phone number
 resume/private.json
 resume/out/
+
+# old /pitch and /play pages, taken offline 2026-12-30
+old-pages/

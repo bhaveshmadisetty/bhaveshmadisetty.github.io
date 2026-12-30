@@ -30,7 +30,7 @@ export const SECTIONS = [
     items: [
       {
         org: 'SkySync', role: 'Forward-Deployed Engineer', right: 'Nov 2026 – Present',
-        points: ['Design, build and deploy AI agents on Claude for clients, as part of a network of Claude Certified Architects']
+        points: ['Building SkySync’s own voice AI agent, as part of its network of Claude Certified Architects']
       },
       {
         org: 'Kestra', role: 'Open Source Contributor (workflow orchestration, used by 30,000+ organisations)', right: 'Oct 2026 – Present',

@@ -116,12 +116,17 @@ export function initPress({ sound, reducedMotion, getFace }) {
       const r = box.getBoundingClientRect();
       frames(r.left + r.width * (0.2 + Math.random() * 0.6), r.top + 6, 4, 90);
     };
-    box.addEventListener('click', () => (state === 'ready' ? tear() : hurry()));
+    // the same button means hurry → tear → done: someone tapping fast must not run through all three
+    let calmUntil = 0;
+    const settle = () => { calmUntil = performance.now() + 500; };
+    const tooSoon = () => performance.now() < calmUntil;
+    box.addEventListener('click', () => { if (tooSoon()) return; if (state === 'ready') tear(); else hurry(); });
 
     /* ---- 2. ready: pull it off ---- */
     let selfT = 0;
     function printed() {
       state = 'ready';
+      settle();
       d.classList.add('is-ready');
       $('.press-rec b').textContent = 'ready';
       box.setAttribute('aria-label', 'Tear it off');
@@ -197,6 +202,7 @@ export function initPress({ sound, reducedMotion, getFace }) {
     function tear() {
       if (state !== 'ready') return;
       state = 'done';
+      settle();
       clearInterval(selfT);
       save(); // first, while this is still the visitor's own tap
       gsap.killTweensOf(paper);
@@ -224,7 +230,7 @@ export function initPress({ sound, reducedMotion, getFace }) {
         .to(paper, { scale: 0.93, duration: 0.5, ease: 'elastic.out(1.2, 0.35)' });
     }
 
-    go.addEventListener('click', () => { if (state === 'print') hurry(); else if (state === 'ready') tear(); else close(); });
+    go.addEventListener('click', () => { if (tooSoon()) return; if (state === 'print') hurry(); else if (state === 'ready') tear(); else close(); });
     raw.addEventListener('click', () => { if (state !== 'done') setTimeout(close, 350); });
 
     /* ---- leaving ---- */

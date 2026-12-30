@@ -65,9 +65,10 @@ function layout() {
   if (headHalf > maxHalf) U = maxHalf / BASE;
   if (!landscape) {
     // portrait (phones): the stack "hi, i'm…" → face → "(that's me)" is 3.22 head-halves tall, its middle
-    // 0.18 above the face centre. Fit it between the top bar and the hint + toggle at the foot of the
+    // 0.18 above the face centre. Fit it between the top bar and the scroll cue near the foot of the
     // *visible* screen (innerHeight: the canvas runs under the mobile URL bar), then centre it there.
-    const top = 84, bottom = Math.min(H, innerHeight) - 120;
+    const cueTop = document.getElementById('down-cue').offsetTop; // the scribbled "scroll down" sits under the stack
+    const top = 84, bottom = cueTop ? cueTop - 6 : Math.min(H, innerHeight) - 120;
     if (3.22 * BASE * U > bottom - top) U = Math.max(0, bottom - top) / (3.22 * BASE);
     cy = (top + bottom) / 2 + 0.18 * BASE * U;
   }

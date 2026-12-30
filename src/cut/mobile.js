@@ -23,6 +23,22 @@ export function initMobileNav() {
     rail.scrollTo({ left: a.offsetLeft - (rail.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  // the first screen: draw the scroll cue in, and let the card below hop now and then until someone scrolls
+  const cue = document.getElementById('down-cue');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => root.classList.add('down-drawn'), 1600);
+  let hops = 0;
+  const hop = setInterval(() => {
+    if (scrollY > 20 || hops >= 4) { clearInterval(hop); root.classList.remove('peek-hop'); return; }
+    if (calm || document.hidden) return;
+    hops++;
+    root.classList.remove('peek-hop');
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('peek-hop')));
+  }, 5000);
+  cue.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('about').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  });
   nav.inert = true;
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);

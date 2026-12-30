@@ -8,8 +8,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'index.html'),
-        play: resolve(__dirname, 'play/index.html')
+        main: resolve(__dirname, 'index.html')
       }
     }
   }

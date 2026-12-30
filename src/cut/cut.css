@@ -769,7 +769,7 @@ html.drawer-mode.cue-drawn .toggle { animation: cue-ring 1.6s ease-out 1.6s infi
 }
 
 /* ============ PHONES: a timeline strip to get around with, and thumb-sized controls ============ */
-.mnav, .hero-cv { display: none; }
+.mnav, .hero-cv, .down-cue { display: none; }
 @media (hover: none), (pointer: coarse), (max-aspect-ratio: 105/100) {
   .mnav {
     position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: block;
@@ -828,4 +828,53 @@ html.drawer-mode.cue-drawn .toggle { animation: cue-ring 1.6s ease-out 1.6s infi
 }
 @media (orientation: landscape) and (max-height: 540px) {
   .hint { display: none; } /* it sat on his chin */
+}
+
+/* ============ PHONES: "there is more below" — a scribbled question, an arrow, and the next card peeking in ============ */
+@media (hover: none), (pointer: coarse), (max-aspect-ratio: 105/100) {
+  .down-cue {
+    position: absolute; left: 50%; bottom: 132px; transform: translateX(-50%); display: block; pointer-events: auto; text-align: center;
+    color: var(--red); text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  }
+  .is-cut .down-cue { color: var(--mustard); }
+  .dc-cut, .is-cut .dc-raw { display: none; }
+  .is-cut .dc-cut { display: inline; }
+  .dc-q { display: block; font: 700 clamp(20px, 6.3vw, 27px)/1.1 'Caveat', cursive; opacity: 0; transition: opacity 0.4s steps(4); }
+  .dc-go { display: flex; align-items: center; justify-content: center; gap: 9px; height: 34px; font: 500 12px var(--mono); color: var(--ink); opacity: 0; transition: opacity 0.4s steps(4) 0.5s; }
+  .is-cut .dc-go { color: var(--cream); }
+  .dc-go svg { width: 22px; height: 31px; overflow: visible; }
+  .dc-go path { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34; stroke-dashoffset: 34; transition: stroke-dashoffset 0.35s ease-out 0.8s; }
+  .dc-go .dc-head { transition-delay: 1.15s; }
+  .is-cut .dc-go path { stroke: var(--mustard); }
+  html.down-drawn :is(.dc-q, .dc-go) { opacity: 1; }
+  html.down-drawn .dc-go path { stroke-dashoffset: 0; }
+  html.down-drawn .dc-go svg { animation: dc-bob 1.3s steps(6) 2s infinite; }
+  .panel { margin-top: -16px; } /* the card's top edge always shows at the foot of the first screen */
+  .is-cut .panel { box-shadow: 0 -2px 0 var(--mustard); } /* dark on dark: give the edge a line */
+  html.peek-hop .panel { animation: peek-hop 0.9s; }
+}
+@keyframes dc-bob { 50% { transform: translateY(6px); } }
+@keyframes peek-hop {
+  0%, 100% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  30% { transform: translateY(-16px); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  60% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  76% { transform: translateY(-5px); }
+}
+@media (max-width: 760px) {
+  .toggle, .hero-cv { bottom: 34px; }
+  html:not(.mnav-on) .snd-dock { bottom: 34px; }
+  .hint { bottom: 88px; }
+}
+@media (max-width: 760px) and (max-height: 640px) {
+  .hint { display: none; } /* tiny phones: the switch explains itself, the face needs the room */
+  .down-cue { bottom: 90px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .down-cue { bottom: 24px; }
+  .dc-q { font-size: 20px; }
+  .dc-go { height: 26px; }
+  .dc-go svg { height: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.down-drawn .dc-go svg, html.peek-hop .panel { animation: none; }
 }

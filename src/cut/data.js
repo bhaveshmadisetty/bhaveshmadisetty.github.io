@@ -14,7 +14,7 @@ export const PROFILE = {
   about:
     'I spent years in creative video production — 15+ clients, turning ideas into stories and visuals people actually connect with. ' +
     'Now I build AI products the same way: complex systems that feel simple, intuitive and human.\n\n' +
-    'CSE (AI/ML) at Rathinam. Forward-deployed engineer at SkySync, building AI agents on Claude. ' +
+    'CSE (AI/ML) at Rathinam. Forward-deployed engineer at SkySync, building its voice AI agent. ' +
     'Google Student Ambassador, and founder of Rathinam’s first AWS Student Builder Group. I respond fast. I ship faster.',
   location: 'Greater Chennai Area, India',
   linkedin: 'https://www.linkedin.com/in/bhaveshmadisetty/',
@@ -35,19 +35,19 @@ export const EXPERIENCE = [
     org: 'SkySync',
     role: 'Forward-Deployed Engineer',
     period: 'Nov 2026 — now',
-    blurb: 'Part of the FDE Network of Claude Certified Architects — designing, building and deploying AI agents on Claude for SkySync clients.'
+    blurb: 'Part of the FDE Network of Claude Certified Architects — building SkySync’s own voice AI agent.'
   },
   {
-    org: 'Google Student Ambassadors',
-    role: 'Gemini Student Ambassador',
+    org: 'Google Student Ambassador',
+    role: 'Google Gemini · India',
     period: 'Jul 2026 — now',
-    blurb: 'Bringing AI closer to students — ran a Gemini session on Google Meet for 40 of them.'
+    blurb: 'Brought around 120 students into Google Meet sessions and hands-on build nights with Gemini and Nano Banana. I spread the word about new AI tools on campus and online, where one Gemini-made reel passed 1,000 views. Recognised with the Semester 1 achievement award.'
   },
   {
     org: 'Kestra',
     role: 'Open Source Contributor',
     period: 'Oct 2026 — now',
-    blurb: '7 merged plugin PRs: Bedrock and watsonx timeouts, Defender XDR tasks for Microsoft 365, Confluence pagination, Power BI token refresh, Telegram file attachments, Sentry reporting and Grok examples.'
+    blurb: 'Seven pull requests merged into seven Kestra plugins, five of them during Hacktoberfest 2026. The first added file sending to Telegram and closed an issue open since 2024. Next came Confluence, Power BI, Sentry and Grok fixes, then Defender XDR tasks for Microsoft 365, and Bedrock and watsonx calls that now stop on time.'
   },
   {
     org: 'SafeStorage',
@@ -55,10 +55,20 @@ export const EXPERIENCE = [
     period: 'Jul — Sep 2026',
     blurb: 'Mapped digital visibility with SEMrush, Ahrefs and SimilarWeb, then prototyped an AI voice agent (speech → language model → voice) and compared voice-agent stacks on latency, reliability and cost per minute.'
   },
-  { org: 'Padhle Akshay', role: 'Video Editor', period: '2022 — 2025', blurb: 'Strategy videos for students.' },
+  {
+    org: 'Padhle Akshay',
+    role: 'Video Editor',
+    period: '2022 — 2025',
+    blurb: 'Worked closely with Akshay on the growth of his channel. I created and edited strategy videos for students, from full-length lessons to Shorts, with one aim: make study advice clear and easy to follow.'
+  },
   { org: 'Freelance', role: 'Video Editor', period: '2022 — 2026', blurb: '15+ clients over 2+ years — making other people’s brands look good.' },
   { org: 'YouTube', role: 'Content Creator', period: '2022 — 2023', blurb: '' },
-  { org: 'SEC Tech Creation', role: 'Intern', period: '2022 — 2023', blurb: '' }
+  {
+    org: 'SEC Tech Creation',
+    role: 'Technical Content Writer · Intern',
+    period: '2022 — 2023',
+    blurb: 'Responsible for the content across the company’s website. As its technical content writer, my job was to put technical topics into plain, readable language.'
+  }
 ];
 
 // Projects as storyboards: each one is a scene of hand-drawn shots.
