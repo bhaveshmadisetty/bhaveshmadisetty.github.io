@@ -128,7 +128,7 @@ export function initPress({ sound, reducedMotion, getFace }) {
       go.textContent = 'Tear it off';
       sound.play('done');
       mood({ mouth: 'laugh', brows: 'up', title: 'take it!' });
-      gsap.fromTo(paper, { rotation: 0 }, { keyframes: [{ y: 14 }, { y: 0 }], duration: 0.9, repeat: 2, repeatDelay: 0.5, ease: 'sine.inOut' }); // "pull me"
+      gsap.to(paper, { y: 14, duration: 0.45, repeat: 5, yoyo: true, ease: 'sine.inOut' }); // "pull me" (a plain tween: killTweensOf does not stop a keyframes one)
       countdown();
     }
     function countdown() {
@@ -188,6 +188,7 @@ export function initPress({ sound, reducedMotion, getFace }) {
     }
 
     /* ---- 3. torn: the file is saved, the page gets its stamp ---- */
+    // it lands a touch smaller, so the tilted corner stays clear of the text underneath
     function save() {
       const a = document.createElement('a');
       a.href = href; a.download = ''; a.dataset.raw = '1';
@@ -211,7 +212,7 @@ export function initPress({ sound, reducedMotion, getFace }) {
       mood({ mouth: 'laugh', eyes: 'closed', title: 'it’s a wrap :D' });
       setTimeout(() => mood({ mouth: 'default', brows: 'default', eyes: 'default', title: ':D' }), 1600);
       gsap.timeline()
-        .to(paper, { x: 0, y: 26, rotation: -3, duration: 0.5, ease: 'back.out(1.8)' })
+        .to(paper, { x: 0, y: 26, rotation: -3, scale: 0.93, duration: 0.5, ease: 'back.out(1.8)' })
         .fromTo('.press-stamp', { autoAlpha: 0, scale: 2.6, rotation: -30 }, { autoAlpha: 1, scale: 1, rotation: -14, duration: 0.18, ease: 'power4.in' }, '-=0.1')
         .call(() => {
           if (!alive) return;
@@ -219,7 +220,8 @@ export function initPress({ sound, reducedMotion, getFace }) {
           const r = paper.getBoundingClientRect();
           frames(r.left + r.width / 2, r.top + r.height * 0.45, 20, 260);
         })
-        .fromTo(paper, { scale: 0.96 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1.2, 0.35)' });
+        .set(paper, { scale: 0.89 })
+        .to(paper, { scale: 0.93, duration: 0.5, ease: 'elastic.out(1.2, 0.35)' });
     }
 
     go.addEventListener('click', () => { if (state === 'print') hurry(); else if (state === 'ready') tear(); else close(); });
