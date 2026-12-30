@@ -29,7 +29,7 @@ export const EXPERIENCE = [
     org: 'AWS Student Builder Group',
     role: 'Founder & Group Leader · Rathinam',
     period: 'Nov 2026 — now',
-    blurb: 'Founding team of the first AWS Student Builder Group on campus: hands-on AWS workshops from cloud basics to real deployments, build sessions and hackathons.'
+    blurb: 'Founded and lead the first AWS Student Builder Group on campus: hands-on AWS workshops from cloud basics to real deployments, build sessions and hackathons.'
   },
   {
     org: 'SkySync',
@@ -71,6 +71,10 @@ export const EXPERIENCE = [
   }
 ];
 
+export const EDUCATION = [
+  { org: 'Rathinam Technical Campus', role: 'B.E. Computer Science (AI & ML)', period: '2025 — 2029', blurb: 'CGPA 8.46 / 10 · Coimbatore, India.' }
+];
+
 // Projects as storyboards: each one is a scene of hand-drawn shots.
 // Every caption comes from Profile.pdf, his LinkedIn posts or the project's own public README.
 // icon = a pencil pictogram key from ui.js (P).
@@ -78,7 +82,7 @@ export const PROJECTS = [
   {
     title: 'Arbiter',
     note: 'Best Use of Gemma 4 · team of 4, I orchestrated the build',
-    links: [],
+    links: [{ label: 'Code', href: 'https://github.com/bhaveshmadisetty/hacktoberfest-hack-day-coimbatore-x-init-club-and-idea-club-team-lastofus' }],
     shots: [
       { icon: 'radar', head: 'The brief', text: 'Drift monitors raise alarms. Arbiter explains why the drift happened and whether it matters.' },
       { icon: 'gem', head: 'Gemma 4, four roles', text: 'Reasoner, Evaluator, Operator, Narrator — retrain, roll back, investigate, or do nothing.' },
@@ -89,12 +93,16 @@ export const PROJECTS = [
   {
     title: 'ClauseForge',
     note: 'Coding tasks for AI agents · team Last of Us, Top 15 at the InnoData AI Hackathon',
-    links: [{ label: 'Code', href: 'https://github.com/bhaveshmadisetty/ClauseForge' }],
+    links: [
+      { label: 'Code', href: 'https://github.com/bhaveshmadisetty/ClauseForge' },
+      { label: 'Write-up', href: 'https://builder.aws.com/content/3O8reaAuNsFivbVs6jZbsR2gmSA' }
+    ],
     shots: [
       { icon: 'editor', head: 'The brief', text: 'A factory that builds real coding challenges for AI agents, checked for fairness and solvability.' },
       { icon: 'check', head: 'Validated', text: '9 of 9 generated tasks accepted — 210 fail-to-pass tests, 62/62 near-miss mutants caught.' },
       { icon: 'shield', head: 'No regressions', text: '1,436 regression tests protect every task, all set in the pallets/click codebase.' },
       { icon: 'bulb', head: 'Blind solve', text: 'Opus solved 9/9, Haiku 7/9.' },
+      { icon: 'radar', head: 'Bugs in the benchmark', text: 'Along the way I found and reported 3 faulty reference answers in MBPP+.', href: 'https://github.com/evalplus/evalplus/issues/361' },
       { icon: 'coin', head: 'Cheap to run', text: 'About $0.89 per accepted task (API-equivalent estimate).' }
     ]
   },
@@ -110,6 +118,32 @@ export const PROJECTS = [
       { icon: 'send', head: 'Telegram', text: 'Send files from Kestra storage as attachments.', href: 'https://github.com/kestra-io/plugin-telegram/pull/56' },
       { icon: 'bell', head: 'Sentry', text: 'Events now report for warning and success runs too.', href: 'https://github.com/kestra-io/plugin-sentry/pull/74' },
       { icon: 'regex', head: 'Transform', text: 'Two Grok parsing examples fixed to run as documented.', href: 'https://github.com/kestra-io/plugin-transform/pull/131' }
+    ]
+  },
+  {
+    title: 'Nice Try',
+    note: 'AI website blocker · live on the Chrome Web Store',
+    links: [
+      { label: 'Install', href: 'https://chromewebstore.google.com/detail/bbjkdmehkbleabibnmlgcnckmaolpfjg' },
+      { label: 'Code', href: 'https://github.com/bhaveshmadisetty/nice-try' }
+    ],
+    shots: [
+      { icon: 'shield', head: 'The brief', text: 'Block all of YouTube and you lose the tutorial too. So block the distraction, not the site.' },
+      { icon: 'editor', head: 'Your mission', text: 'Write what you’re working on. Each tab’s title is judged against it.' },
+      { icon: 'lock', head: 'The wall', text: 'Drift off and the page goes dark, the media stops, and you have to explain yourself.' },
+      { icon: 'bolt', head: 'AI only when needed', text: 'Instant offline rules handle most tabs. The AI judges only the unclear ones.' },
+      { icon: 'key', head: 'Your key, your data', text: 'Bring your own AI key. No tracking, no analytics.' }
+    ]
+  },
+  {
+    title: 'CostGuard',
+    note: '1st Prize · IT Happens @ RAALE #10, a 3-hour build',
+    links: [{ label: 'Code', href: 'https://github.com/bhaveshmadisetty/costguard' }],
+    shots: [
+      { icon: 'coin', head: 'The brief', text: 'Catch an expensive cloud change before it is deployed, not on next month’s bill.' },
+      { icon: 'pages', head: 'Read the plan', text: 'Takes a Terraform plan and works out what changes on Azure.' },
+      { icon: 'chart', head: 'Real prices', text: 'Matches each resource to Microsoft’s public price list and caches it in SQLite.' },
+      { icon: 'shield', head: 'Over budget? Stop.', text: 'If the monthly increase breaks the limit, the pipeline fails.' }
     ]
   },
   {
@@ -165,7 +199,7 @@ export const PROJECTS = [
       { icon: 'mic', head: 'Hold to talk', text: 'Hold Ctrl + Win and speak; Silero VAD trims the silence.' },
       { icon: 'bolt', head: 'Transcribe', text: 'faster-whisper (CTranslate2), 100% local — about 4× faster in v2.0.' },
       { icon: 'cursor', head: 'Type anywhere', text: 'Words land at your cursor — VS Code, Word, Discord.' },
-      { icon: 'film', head: 'The launch ad', text: 'I cut its 30-second motion-graphics launch ad.' }
+      { icon: 'film', head: 'The launch ad', text: 'I cut its 30-second motion-graphics launch ad.', href: 'https://www.linkedin.com/posts/bhaveshmadisetty_motiongraphics-saas-sideproject-ugcPost-7448725482554155008-k9Tb/' }
     ]
   },
   {
@@ -183,7 +217,7 @@ export const PROJECTS = [
   {
     title: 'Smart Cargo',
     note: 'Theft detection · TNImpact hackathon',
-    links: [],
+    links: [{ label: 'Write-up', href: 'https://www.linkedin.com/posts/bhaveshmadisetty_we-showed-up-to-an-iot-hardware-hackathon-ugcPost-7443712868992335872-bbLG/' }],
     shots: [
       { icon: 'truck', head: 'The brief', text: 'An IoT hardware hackathon, and we had no hardware — so the whole system runs on the web.' },
       { icon: 'chart', head: 'Telemetry', text: 'Motion, door, vibration and temperature, simulated in real time.' },
@@ -205,10 +239,10 @@ export const PROJECTS = [
   {
     title: 'CodeLens',
     note: 'AI code execution + explanation',
-    links: [],
+    links: [{ label: 'Write-up', href: 'https://www.linkedin.com/posts/bhaveshmadisetty_buildinpublic-firstyear-studentdeveloper-share-7441082069541322752-Rhog/' }],
     shots: [
       { icon: 'editor', head: 'Write', text: 'Code in a Monaco editor, right in the browser.' },
-      { icon: 'play', head: 'Run', text: 'Judge0 executes it.' },
+      { icon: 'play', head: 'Run', text: 'Judge0 executes it, with a fallback wrapper for when its sandbox won’t start.' },
       { icon: 'bulb', head: 'Explain', text: 'deepseek-coder, running locally through Ollama: explain, fix my code, smart hint.' }
     ]
   }
@@ -220,15 +254,23 @@ export const CREDITS = [
   { award: 'Founder & Group Leader', where: 'AWS Student Builder Group · Rathinam’s first', for: 'Selected 2026' },
   { award: 'Claude Certified Architect', where: 'Anthropic', for: 'Foundations' },
   { award: 'Google Student Ambassador', where: 'Google · Gemini', for: 'Selected 2026' },
-  { award: 'Best Use of Gemma 4', where: 'Hacktoberfest Hack Day Coimbatore 2026', for: 'Arbiter' },
+  { award: 'Best Use of Gemma 4', where: 'Hacktoberfest Hack Day Coimbatore 2026', for: 'Arbiter, 75+ teams' },
+  { award: '1st Prize', where: 'IT Happens @ RAALE #10', for: 'CostGuard' },
   { award: 'Grand Finalist', where: 'India Runs On Voice · Scaler × Wispr Flow', for: 'Top 500 of 30,000+' },
   { award: 'Top 15 Finalist', where: 'InnoData AI Hackathon', for: 'ClauseForge' },
+  { award: 'Top 7 of 2,700+', where: 'Smart Motion Hackathon · CIT Coimbatore', for: 'Selected 2026' },
+  { award: 'Two projects shortlisted', where: 'TECHgium · L&T Technology Services', for: 'Proof-of-concept round' },
   { award: 'Gold Medal', where: 'NPTEL · IIT Madras', for: 'Joy of Computing Using Python' },
   { award: 'Aptis — C', where: 'British Council', for: 'CEFR C level' }
 ];
 
 // Writing: things he has written in public.
 export const NOTES = [
+  {
+    title: 'My hackathon project was a CLI. The judges needed a URL. I had about four hours.',
+    where: 'AWS Builder Center',
+    href: 'https://builder.aws.com/content/3O8reaAuNsFivbVs6jZbsR2gmSA'
+  },
   {
     title: 'A teammate’s GitHub was hijacked — and the malware landed in my repo',
     where: 'LinkedIn',

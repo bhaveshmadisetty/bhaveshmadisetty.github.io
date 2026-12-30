@@ -1,4 +1,4 @@
-import { PROFILE, EXPERIENCE, PROJECTS, CREDITS, NOTES, SKILLS, PENDING } from './data.js';
+import { PROFILE, EXPERIENCE, EDUCATION, PROJECTS, CREDITS, NOTES, SKILLS, PENDING } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -56,8 +56,7 @@ export function renderContent() {
   $('#year').textContent = new Date().getFullYear();
   $('#foot-name').textContent = PROFILE.name;
 
-  const xp = $('#xp');
-  EXPERIENCE.forEach((x, i) => {
+  const timeline = (list, box) => list.forEach((x, i) => {
     const li = el('li', 'row');
     li.style.setProperty('--i', i);
     const hit = el('div', 'row-hit');
@@ -69,8 +68,10 @@ export function renderContent() {
     );
     li.append(hit);
     if (x.blurb) li.append(el('p', 'row-blurb', x.blurb));
-    xp.append(li);
+    box.append(li);
   });
+  timeline(EXPERIENCE, $('#xp'));
+  timeline(EDUCATION, $('#edu'));
 
   // projects → storyboards: a scene per project, a paper frame per shot, a playhead that sweeps through
   const pj = $('#projects');
@@ -101,7 +102,7 @@ export function renderContent() {
       shot.style.setProperty('--k', k);
       const frame = el('div', 'shot-frame');
       frame.innerHTML = icon(s.icon);
-      if (s.href) shot.setAttribute('aria-label', `${p.title} pull request: ${s.head} — ${s.text} (opens in a new tab)`);
+      if (s.href) shot.setAttribute('aria-label', `${p.title}, ${s.head} — ${s.text} (opens in a new tab)`);
       frame.append(el('span', 'shot-no', `SH ${String(k + 1).padStart(2, '0')}`), el('span', 'shot-tc', `00:00:${String(k * 2).padStart(2, '0')}:00`));
       frame.querySelectorAll('.shot-no, .shot-tc').forEach((n) => n.setAttribute('aria-hidden', 'true'));
       shot.append(frame, el('span', 'shot-head', s.head + (s.href ? ' ↗' : '')), el('span', 'shot-text', s.text));
@@ -132,7 +133,7 @@ export function renderContent() {
       el('span', 'row-n', String(i + 1).padStart(2, '0')),
       el('span', 'row-brand', c.award),
       el('span', 'row-rule'),
-      (() => { const s = el('span', 'row-meta', `${c.where} · `); s.append(el('span', 'nowrap', c.for)); return s; })()
+      (() => { const s = el('span', 'row-meta', c.where); s.append(el('span', 'sep', ' · ')); s.append(el('span', 'nowrap', c.for)); return s; })()
     );
     li.append(hit);
     cr.append(li);
