@@ -1,12 +1,12 @@
-// Easter egg: one minute of actually exploring → a slate offers the blooper reel → one click plays a
+// Easter egg: three minutes on the site → a slate offers the blooper reel → one click plays a
 // short letterboxed montage (take 1 … take 4, hard cuts between) that ends on "that's a wrap".
 // Only active time counts: the tab must be visible and the visitor must have touched something in the
-// last 10 s. The offer shows by itself once per session; typing "blooper" anywhere brings
+// last 30 s (so reading counts, walking away doesn't). The offer shows by itself once per session; typing "blooper" anywhere brings
 // it up at any time.
 import { gsap } from 'gsap';
 
-const ACTIVE_NEEDED = 60; // seconds
-const IDLE_AFTER = 10000; // ms without input before the clock stops
+const ACTIVE_NEEDED = 180; // seconds
+const IDLE_AFTER = 30000; // ms without input before the clock stops
 const KEY = 'cut-reel';
 const WORD = 'blooper';
 
@@ -22,14 +22,14 @@ export function initEgg({ face, sound, reducedMotion }) {
     clock = setInterval(() => {
       if (document.hidden || performance.now() - lastInput > IDLE_AFTER) return;
       active += 0.25;
-      if (active >= ACTIVE_NEEDED) offer();
+      if (active >= ACTIVE_NEEDED) offer(true);
     }, 250);
   }
 
   const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion ? Math.min(ms, 900) : ms));
 
-  /* ---------------- 1. the offer: a slate drops in at 01:00 ---------------- */
-  function offer() {
+  /* ---------------- 1. the offer: a slate drops in at 03:00 ---------------- */
+  function offer(timed) {
     clearInterval(clock);
     if (playing || document.querySelector('.slate')) return;
     try { sessionStorage.setItem(KEY, '1'); } catch {}
@@ -40,9 +40,9 @@ export function initEgg({ face, sound, reducedMotion }) {
     slate.innerHTML = `
       <div class="slate-stick" aria-hidden="true"></div>
       <div class="slate-body">
-        <div class="slate-grid"><span><b>reel</b>bloopers</span><span><b>scene</b>01</span><span><b>runtime</b>01:00</span></div>
-        <p class="slate-line">You've watched a full minute.</p>
-        <p class="slate-sub">Every good edit has outtakes. Want to see mine?</p>
+        <div class="slate-grid"><span><b>reel</b>bloopers</span><span><b>scene</b>01</span><span><b>runtime</b>${timed ? '03:00' : '??:??'}</span></div>
+        <p class="slate-line">${timed ? "You've been here three whole minutes." : 'You found the outtakes.'}</p>
+        <p class="slate-sub">${timed ? 'Every good edit has outtakes. Want to see mine?' : 'Want to see them?'}</p>
         <div class="slate-actions">
           <button class="slate-btn" type="button">▶ Roll the bloopers</button>
           <button class="slate-no" type="button">not now</button>

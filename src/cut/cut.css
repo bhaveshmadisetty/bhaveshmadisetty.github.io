@@ -604,7 +604,7 @@ html.drawer-open .mark .mark-last { max-width: 0; }
   .hint { bottom: 80px; }
 }
 
-/* ============ EASTER EGG: one minute in → "that's a wrap" slate + blooper reel (egg.js) ============ */
+/* ============ EASTER EGG: three minutes in → "that's a wrap" slate + blooper reel (egg.js) ============ */
 .slate {
   position: fixed; z-index: 40; top: 92px; left: 50%; width: min(420px, calc(100vw - 32px)); margin-left: calc(min(420px, calc(100vw - 32px)) / -2);
   color: var(--cream); font: 400 14px/1.4 var(--mono); visibility: hidden;

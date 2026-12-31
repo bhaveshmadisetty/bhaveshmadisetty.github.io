@@ -46,7 +46,7 @@ const el = (tag, cls, text) => {
 /* ---------------- content ---------------- */
 export function renderContent() {
   document.documentElement.classList.toggle('is-pending', PENDING);
-  document.title = `${PROFILE.name} — Creative Developer`;
+  document.title = `${PROFILE.name} Portfolio`;
   $('#hero-title').textContent = `${PROFILE.name} — creative developer`;
   const h = $('#about-headline');
   h.textContent = PROFILE.headline;

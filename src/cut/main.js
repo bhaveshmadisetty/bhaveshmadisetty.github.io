@@ -279,7 +279,7 @@ async function boot() {
     i.src = signUrl;
   }
 
-  const face = createFace({ desktop, reducedMotion, titleBase: `${PROFILE.name} — Creative Developer` });
+  const face = createFace({ desktop, reducedMotion, titleBase: `${PROFILE.name} Portfolio` });
   face.setTitle('default');
   liveFace = face;
   if (!drawerMode) initMobileNav();

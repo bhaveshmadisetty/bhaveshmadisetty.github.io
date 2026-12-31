@@ -59,7 +59,11 @@ export function createFace({ desktop, reducedMotion, titleBase = '' }) {
   let geo = { W: 1, H: 1, cx: 0.5, cy: 0.5, px: 1 };
   let restoreT = null;
 
-  function setTitle(mood) { if (titleBase) document.title = `${titleBase} ${TITLE_FOR[mood] || ':D'}`; }
+  // the tab wears the face's mood, but only once someone plays: search engines must see the plain name
+  let played = false;
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { played = true; }, { once: true, capture: true });
+  const tab = (s) => { if (titleBase && played) document.title = `${titleBase} ${s}`; };
+  function setTitle(mood) { tab(TITLE_FOR[mood] || ':D'); }
   function setMouth(s) {
     parts.mouth.state = s;
     parts.brows.state = BROWS_FOR[s] || 'default';
@@ -169,7 +173,7 @@ export function createFace({ desktop, reducedMotion, titleBase = '' }) {
     if (mouth) setMouth(mouth);
     if (brows) parts.brows.state = brows;
     if (eyes) setEyes(eyes);
-    if (title && titleBase) document.title = `${titleBase} ${title}`;
+    if (title) tab(title);
   }
 
   /** external reactions */
